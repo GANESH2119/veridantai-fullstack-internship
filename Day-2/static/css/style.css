@@ -830,3 +830,43 @@ tbody tr:hover {
         text-align: center;
     }
 }
+
+/* Premium Logout Button */
+
+.logout-form {
+    margin: 0;
+}
+
+.logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 11px 20px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+    color: #dc2626;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 3px 8px rgba(220, 38, 38, 0.08);
+}
+
+.logout-btn:hover {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #ffffff;
+    border-color: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.22);
+}
+
+.logout-icon {
+    font-size: 15px;
+}
+
+.logout-btn:active {
+    transform: scale(0.97);
+}
