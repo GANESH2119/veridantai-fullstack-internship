@@ -156,6 +156,10 @@ The application uses a shared Jinja2 base template for consistent navigation and
 
 StudentHub demonstrates the practical implementation of full-stack web development concepts using Flask, SQLite, HTML, CSS, and JavaScript. The project provides an organized approach to student record management and demonstrates database integration, REST API development, and frontend-backend communication.
 
+12. Github
+
+ https://github.com/GANESH2119/veridantai-fullstack-internship
+
 Project: Day 2 – Student Registration App (CRUD)
 Internship: Veridantai Full Stack Internship
 Developer: Ganesh Pudi
