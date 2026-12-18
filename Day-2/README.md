@@ -173,7 +173,8 @@ The following screenshots demonstrate the main functionalities of StudentHub.
 
 ### 4. Student List Page
 
-<img width="1917" height="1016" alt="Screenshot 2026-12-18 213234" src="https://github.com/user-attachments/assets/125566d5-ab50-44aa-a5e0-91d65860ad97" />
+<img width="1917" height="1015" alt="Screenshot 2026-12-18 213256" src="https://github.com/user-attachments/assets/5a3dc6c4-94e3-4c55-8a36-44a0407cd810" />
+
 
 
 ### 5. Add Student Page
