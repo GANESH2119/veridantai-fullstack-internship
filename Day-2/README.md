@@ -1,165 +1,217 @@
-StudentHub – Student Registration & Management System
+# StudentHub – Student Management System
 
-1. Project Overview
+A web-based Student Management System developed using Python Flask, HTML, CSS, JavaScript, and SQLite. The application provides user authentication and student record management through a simple and user-friendly interface.
 
-StudentHub is a web-based Student Registration and Management System developed using Python Flask and SQLite. It provides a simple and professional interface to manage student information efficiently.
+## Project Information
 
-The application supports CRUD operations (Create, Read, Update, Delete), allowing users to register, view, search, update, and delete student records.
+| Detail | Information |
+|---|---|
+| Project Name | StudentHub |
+| Developer | Ganesh Pudi |
+| Internship | Full Stack Web Development Internship |
+| Programming Language | Python |
+| Backend Framework | Flask |
+| Database | SQLite |
+| Testing Framework | Pytest |
+| Version Control | Git & GitHub |
 
-2. Technologies Used
+## GitHub Repository
 
-- Frontend: HTML5, CSS3, JavaScript
-- Backend: Python, Flask
-- Database: SQLite
-- Templating Engine: Jinja2
-- Version Control: Git and GitHub
-- API Testing: PowerShell REST API requests
+**Repository Link:**
 
-3. Project Structure
+https://github.com/GANESH2119/veridantai-fullstack-internship
 
-veridantai-task2/
-│
-├── app.py
-├── requirements.txt
-├── README.md
-│
-├── instance/
-│   └── students.db
-│
-├── static/
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       └── script.js
-│
-└── templates/
-    ├── base.html
-    ├── index.html
-    ├── add_student.html
-    └── edit_student.html
+## Technologies Used
 
-4. Database Design
-
-The application uses SQLite to store student information.
-
-Students Table
-
-Field| Description
-id| Unique student ID
-name| Student name
-email| Student email address
-college| College name
-branch| Academic branch
-created_at| Registration timestamp
-
-5. Key Features
-
-Student Registration
-
-- Register new students.
-- Validate required input fields.
-- Check email format.
-- Display success and error messages.
-
-Student Dashboard
-
-- Display registered student records.
-- View student details in a structured table.
-- Display total student count.
-
-Search Students
-
-- Search student records by name.
-- Display matching results.
-
-Update Student
-
-- Edit existing student information.
-- Save updated records in the database.
-
-Delete Student
-
-- Delete unwanted student records.
-- Provide confirmation before deletion.
-
-6. REST API Endpoints
-
-Method| Endpoint| Description
-GET| "/api/students"| Retrieve all students in JSON format
-POST| "/api/students"| Register a student using JSON data
-
-Sample POST Request
-
-{
-  "name": "Ganesh Pudi",
-  "email": "ganesh.api@gmail.com",
-  "college": "JNTU",
-  "branch": "CSE"
-}
-
-API Testing
-
-GET request:
-
-Invoke-RestMethod -Uri "http://127.0.0.1:5000/api/students" -Method GET
-
-POST request:
-
-$body = @{
-    name = "Ganesh Pudi"
-    email = "ganesh.api@gmail.com"
-    college = "JNTU"
-    branch = "CSE"
-} | ConvertTo-Json
-
-Invoke-RestMethod -Uri "http://127.0.0.1:5000/api/students" -Method POST -ContentType "application/json" -Body $body
-
-7. Installation and Setup
-
-Prerequisites
-
-- Python 3.x
-- Visual Studio Code
+- Python
+- Flask
+- HTML5
+- CSS3
+- JavaScript
+- SQLite
+- REST API
+- Pytest
 - Git
+- GitHub
 
-Step 1: Install Dependencies
+## Features
 
+### User Authentication
+- User Registration
+- User Login
+- Session Management
+- Logout Functionality
+- Protected Dashboard
+
+### Student Management
+- Add New Students
+- View Student Records
+- Edit Student Information
+- Delete Student Records
+- Search Student Records
+- Pagination
+- Student Creation Date and Time Tracking
+
+### API Functionality
+- Retrieve Student Records
+- Create Student Records
+- Input Validation
+- Authentication-Based API Access Control
+
+### Testing
+- Automated API Testing
+- Invalid Email Validation
+- Authentication Testing
+- Login Validation
+
+## Project Structure
+
+```text
+veridantai-fullstack-internship/
+│
+├── Day-1/
+│
+├── Day-2/
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── templates/
+│   ├── static/
+│   └── tests/
+│       └── test_app.py
+│
+├── SELF-ASSESSMENT.md
+├── DAILY-STANDUP.md
+└── README.md
+```
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/GANESH2119/veridantai-fullstack-internship.git
+```
+
+### 2. Navigate to Day-2
+
+```bash
+cd veridantai-fullstack-internship/Day-2
+```
+
+### 3. Create a Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+### 4. Activate Virtual Environment
+
+Windows PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### 5. Install Dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-Step 2: Run the Application
+### 6. Run the Application
 
+```bash
 python app.py
+```
 
-Step 3: Open in Browser
+Open the local URL displayed in the terminal.
 
-http://127.0.0.1:5000
+## Automated Testing
 
-8. Database Management
+Run the following command:
 
-SQLite stores student records locally. The database is initialized by the Flask application and updated whenever student information is added, edited, or deleted.
+```bash
+pytest -v
+```
 
-9. User Interface
+### Test Results
 
-The application uses a shared Jinja2 base template for consistent navigation and page layouts. CSS and JavaScript are maintained separately to improve code organization and maintainability.
+| Test Case | Status |
+|---|---|
+| Get Students API | PASSED |
+| Create Student API Success | PASSED |
+| Create Student Invalid Email | PASSED |
+| Create Student Unauthenticated | PASSED |
+| Login Wrong Password | PASSED |
 
-10. Learning Outcomes
+**Testing Summary:**
 
-- Developed a Flask-based web application.
-- Integrated SQLite database operations.
-- Implemented CRUD functionality.
-- Created and tested REST API endpoints.
-- Used Jinja2 templates for dynamic web pages.
-- Practiced Git-based version control.
-- Improved frontend design and responsive layout skills.
+- Total Tests: 5
+- Passed: 5
+- Failed: 0
+- Success Rate: 100%
+- Execution Time: 1.67 seconds
 
-11. Conclusion
+## Application Screenshots
 
-StudentHub demonstrates the practical implementation of full-stack web development concepts using Flask, SQLite, HTML, CSS, and JavaScript. The project provides an organized approach to student record management and demonstrates database integration, REST API development, and frontend-backend communication.
+The following screenshots demonstrate the main functionalities of StudentHub.
 
-12. Github
+### 1. Registration Page
 
- https://github.com/GANESH2119/veridantai-fullstack-internship
+<img width="1917" height="1010" alt="Screenshot 2026-12-17 205641" src="https://github.com/user-attachments/assets/30821cc9-2c83-46eb-9acd-d3e186abfbc3" />
 
-Project: Day 2 – Student Registration App (CRUD)
-Internship: Veridantai Full Stack Internship
-Developer: Ganesh Pudi
+
+### 2. Login Page
+
+<img width="1917" height="1015" alt="Screenshot 2026-12-18 213639" src="https://github.com/user-attachments/assets/8a394273-e0f6-4a1a-a4d5-1343b0e6af93" />
+
+
+### 3. Student Dashboard
+
+<img width="1917" height="1016" alt="Screenshot 2026-12-18 213234" src="https://github.com/user-attachments/assets/cded2949-336d-42b1-b95e-8688be73a673" />
+
+
+### 4. Student List Page
+
+<img width="1917" height="1016" alt="Screenshot 2026-12-18 213234" src="https://github.com/user-attachments/assets/125566d5-ab50-44aa-a5e0-91d65860ad97" />
+
+
+### 5. Add Student Page
+
+<img width="1917" height="1012" alt="Screenshot 2026-12-18 220609" src="https://github.com/user-attachments/assets/dea41165-e2c8-4343-a258-faa6b5ad3a33" />
+
+
+### 6. Edit Student Page
+
+<img width="1917" height="1013" alt="Screenshot 2026-12-17 205748" src="https://github.com/user-attachments/assets/d86a662f-bd48-4ad8-84d6-b6d00c488ed4" />
+
+
+
+
+## Learning Outcomes
+
+Through this project, I gained practical experience in:
+
+- Python backend development.
+- Flask web application development.
+- Frontend and backend integration.
+- Database management using SQLite.
+- REST API development.
+- CRUD operations.
+- User authentication and validation.
+- Automated testing using Pytest.
+- Version control using Git and GitHub.
+
+## Developer
+
+**Ganesh Pudi**
+
+Full Stack Web Development Intern
+
+GitHub: https://github.com/GANESH2119/veridantai-fullstack-internship.git
+
+## Conclusion
+
+StudentHub demonstrates the practical implementation of full-stack web development concepts, including user authentication, student record management, database operations, REST APIs, and automated testing.
+
+The project helped strengthen my technical knowledge and practical software development skills.
