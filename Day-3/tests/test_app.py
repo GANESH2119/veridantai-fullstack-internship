@@ -141,3 +141,12 @@ def test_login_wrong_password(client):
 
     with client.session_transaction() as session:
         assert "user_id" not in session
+
+# TEST 6: Unauthenticated user accessing Add Student page
+
+def test_add_student_unauthenticated_redirects_to_login(client):
+
+    response = client.get("/add", follow_redirects=False)
+
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
