@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}StudentHub{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+
+        <a class="logo" href="{{ url_for('index') }}">
+            <span class="logo-icon">✦</span>
+            <span>
+                Student<span class="logo-accent">Hub</span>
+            </span>
+        </a>
+
+        <div class="sidebar-label">
+            WORKSPACE
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a class="nav-item {% if request.endpoint == 'index' %}active{% endif %}"
+               href="{{ url_for('index') }}">
+
+                <span class="nav-icon">▦</span>
+                Dashboard
+
+            </a>
+
+            {% if current_user %}
+
+            <a class="nav-item {% if request.endpoint == 'add_student' %}active{% endif %}"
+               href="{{ url_for('add_student') }}">
+
+                <span class="nav-icon">＋</span>
+                Add Student
+
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-help">
+
+                <div class="help-icon">✧</div>
+
+                <strong>Need assistance?</strong>
+
+                <p>
+                    Manage your student records from one simple workspace.
+                </p>
+
+            </div>
+
+            <div class="sidebar-footer">
+
+                <div class="avatar">
+                    {{ current_user.name[:1]|upper if current_user else 'G' }}
+                </div>
+
+                <div class="profile-info">
+
+                    <strong>
+                        {{ current_user.name if current_user else 'Guest User' }}
+                    </strong>
+
+                    <span>
+                        {{ current_user.email if current_user else 'Public Access' }}
+                    </span>
+
+                </div>
+
+                {% if current_user %}
+                <span class="online-dot">●</span>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <main class="main-area">
+
+        <header class="topbar">
+
+            <div>
+
+                <span class="breadcrumb">
+                    Workspace /
+                </span>
+
+                <strong>
+                    {% block page_name %}Dashboard{% endblock %}
+                </strong>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <span class="system-status">
+                    ● System Operational
+                </span>
+
+                <div class="top-avatar">
+                    {{ current_user.name[:1]|upper if current_user else 'G' }}
+                </div>
+
+                {% if current_user %}
+
+                <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+
+                    <button type="submit" class="logout-btn">
+
+                        <span class="logout-icon">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </span>
+
+                        <span>Logout</span>
+
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                <a href="{{ url_for('login') }}" class="logout-btn">
+
+                    <span class="logout-icon">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </span>
+
+                    <span>Login</span>
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </header>
+
+
+        <section class="main-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="alert {{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+        </section>
+
+
+        <footer class="main-footer">
+
+            <span>
+                © 2026 StudentHub. All rights reserved.
+            </span>
+
+            <span>
+                Built for smarter student management.
+            </span>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
