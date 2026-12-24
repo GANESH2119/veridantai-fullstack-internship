@@ -10,13 +10,15 @@
 <section class="page-heading">
     <div>
         <div class="eyebrow">OVERVIEW</div>
-        <h1>Welcome to StudentHub <span class="wave">âœ¦</span></h1>
+        <h1>Welcome to StudentHub <span class="wave">✦</span></h1>
         <p>Manage students, courses, enrolments and academic information.</p>
     </div>
 
+    {% if current_user.role == 'admin' %}
     <a href="{{ url_for('add_student') }}" class="primary-btn">
-        ï¼‹ Add New Student
+        + Add New Student
     </a>
+    {% endif %}
 </section>
 
 
@@ -27,19 +29,16 @@
     <div class="stat-card">
         <div class="stat-top">
             <span class="stat-label">Total Students</span>
-            <div class="stat-icon green">â™™</div>
+            <div class="stat-icon green">♙</div>
         </div>
         <div class="stat-number" id="totalStudents">{{ students.total }}</div>
-        <div class="stat-bottom">
-            <span class="stat-indicator">â—</span>
-            Registered students
-        </div>
+        <div class="stat-bottom">Registered students</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-top">
             <span class="stat-label">Total Courses</span>
-            <div class="stat-icon blue">â–¦</div>
+            <div class="stat-icon blue">▦</div>
         </div>
         <div class="stat-number" id="totalCourses">-</div>
         <div class="stat-bottom">Available academic courses</div>
@@ -48,7 +47,7 @@
     <div class="stat-card">
         <div class="stat-top">
             <span class="stat-label">Total Enrolments</span>
-            <div class="stat-icon purple">â™§</div>
+            <div class="stat-icon purple">♧</div>
         </div>
         <div class="stat-number" id="totalEnrolments">-</div>
         <div class="stat-bottom">Student course registrations</div>
@@ -57,13 +56,10 @@
     <div class="stat-card">
         <div class="stat-top">
             <span class="stat-label">Database Status</span>
-            <div class="stat-icon green">â—ˆ</div>
+            <div class="stat-icon green">◈</div>
         </div>
         <div class="stat-number status-number" id="databaseStatus">Connected</div>
-        <div class="stat-bottom">
-            <span class="stat-indicator">â—</span>
-            System operational
-        </div>
+        <div class="stat-bottom">System operational</div>
     </div>
 
 </section>
@@ -72,6 +68,7 @@
 <!-- COURSE STATISTICS -->
 
 <section class="dashboard-section">
+
     <div class="table-panel">
 
         <div class="table-heading">
@@ -79,15 +76,22 @@
                 <h2>Course Performance</h2>
                 <p>Student enrolments across available courses.</p>
             </div>
+
             <span class="enrolment-badge">LIVE STATISTICS</span>
         </div>
 
-        <div id="courseStatistics" class="course-stat-list"
-             style="padding: 0 25px 25px;">
-            <div class="loading-state">Loading course statistics...</div>
+        <div id="courseStatistics"
+             class="course-stat-list"
+             style="padding:0 25px 25px;">
+
+            <div class="loading-state">
+                Loading course statistics...
+            </div>
+
         </div>
 
     </div>
+
 </section>
 
 
@@ -105,12 +109,15 @@
 
     <div class="management-grid">
 
-        <!-- ADD COURSE -->
+        <!-- ADD COURSE - ADMIN ONLY -->
+
+        {% if current_user.role == 'admin' %}
 
         <div class="management-card">
 
             <div class="management-card-header">
-                <div class="management-card-icon">ï¼‹</div>
+                <div class="management-card-icon">+</div>
+
                 <div>
                     <h3>Add New Course</h3>
                     <p>Create a course for student enrolment.</p>
@@ -123,12 +130,16 @@
 
                 <div class="form-group">
                     <label>Course Name</label>
-                    <input type="text" id="courseName"
-                           placeholder="e.g. Python Programming" required>
+
+                    <input type="text"
+                           id="courseName"
+                           placeholder="e.g. Python Programming"
+                           required>
                 </div>
 
                 <div class="form-group">
                     <label>Description</label>
+
                     <textarea id="courseDescription"
                               placeholder="Enter course description"></textarea>
                 </div>
@@ -137,25 +148,33 @@
 
                     <div class="form-group">
                         <label>Instructor</label>
-                        <input type="text" id="courseInstructor"
-                               placeholder="Instructor name" required>
+
+                        <input type="text"
+                               id="courseInstructor"
+                               placeholder="Instructor name"
+                               required>
                     </div>
 
                     <div class="form-group">
                         <label>Duration</label>
-                        <input type="text" id="courseDuration"
-                               placeholder="e.g. 8 Weeks" required>
+
+                        <input type="text"
+                               id="courseDuration"
+                               placeholder="e.g. 8 Weeks"
+                               required>
                     </div>
 
                 </div>
 
                 <button type="submit" class="primary-btn">
-                    ï¼‹ Create Course
+                    + Create Course
                 </button>
 
             </form>
 
         </div>
+
+        {% endif %}
 
 
         <!-- COURSE INFORMATION -->
@@ -163,7 +182,8 @@
         <div class="management-card">
 
             <div class="management-card-header">
-                <div class="management-card-icon">â–¦</div>
+                <div class="management-card-icon">▦</div>
+
                 <div>
                     <h3>Course Overview</h3>
                     <p>Available courses and their details.</p>
@@ -171,6 +191,7 @@
             </div>
 
             <div class="course-details">
+
                 <div class="course-detail">
                     <span>Total Courses</span>
                     <strong id="courseOverviewTotal">-</strong>
@@ -180,10 +201,11 @@
                     <span>Total Enrolments</span>
                     <strong id="courseOverviewEnrolments">-</strong>
                 </div>
+
             </div>
 
             <p class="section-subtitle" style="margin-top:20px;">
-                Use the course directory below to view or remove courses.
+                View available courses and their details.
             </p>
 
         </div>
@@ -196,19 +218,26 @@
     <div class="table-panel" style="margin-top:25px;">
 
         <div class="table-heading">
+
             <div>
                 <h2>Available Courses</h2>
                 <p>All courses registered in StudentHub.</p>
             </div>
 
             <button class="secondary-btn" onclick="loadCourses()">
-                â†» Refresh
+                ↻ Refresh
             </button>
+
         </div>
 
-        <div id="coursesList" class="courses-grid"
+        <div id="coursesList"
+             class="courses-grid"
              style="padding:0 25px 25px;">
-            <div class="loading-state">Loading courses...</div>
+
+            <div class="loading-state">
+                Loading courses...
+            </div>
+
         </div>
 
     </div>
@@ -221,24 +250,31 @@
 <section class="dashboard-section" id="enrolments-section">
 
     <div class="page-heading">
+
         <div>
             <div class="eyebrow">STUDENT REGISTRATION</div>
             <h1>Enrolment Management</h1>
             <p>Register students into courses and manage their enrolments.</p>
         </div>
+
     </div>
 
 
-    <!-- ENROLMENT FORM -->
+    <!-- ENROLMENT FORM - ADMIN ONLY -->
+
+    {% if current_user.role == 'admin' %}
 
     <div class="enrolment-panel">
 
         <div class="management-card-header">
-            <div class="management-card-icon">â™§</div>
+
+            <div class="management-card-icon">♧</div>
+
             <div>
                 <h3>Enrol a Student</h3>
                 <p>Select a student and the course they want to join.</p>
             </div>
+
         </div>
 
         <div id="enrolmentMessage" class="api-message"></div>
@@ -247,6 +283,7 @@
 
             <div class="form-group">
                 <label for="enrolStudent">Select Student</label>
+
                 <select id="enrolStudent" required>
                     <option value="">Loading students...</option>
                 </select>
@@ -254,18 +291,21 @@
 
             <div class="form-group">
                 <label for="enrolCourse">Select Course</label>
+
                 <select id="enrolCourse" required>
                     <option value="">Loading courses...</option>
                 </select>
             </div>
 
             <button type="submit" class="primary-btn">
-                ï¼‹ Enrol Student
+                + Enrol Student
             </button>
 
         </form>
 
     </div>
+
+    {% endif %}
 
 
     <!-- STUDENT COURSE LOOKUP -->
@@ -273,26 +313,33 @@
     <div class="enrolment-panel">
 
         <div class="management-card-header">
-            <div class="management-card-icon">â™™</div>
+
+            <div class="management-card-icon">♙</div>
+
             <div>
                 <h3>Student Enrolment Details</h3>
                 <p>View the courses assigned to an individual student.</p>
             </div>
+
         </div>
 
         <div class="form-group" style="max-width:450px;">
+
             <label for="viewStudent">Choose Student</label>
 
             <select id="viewStudent">
                 <option value="">Select a student</option>
             </select>
+
         </div>
 
         <div id="studentCourses" style="margin-top:20px;">
+
             <div class="management-empty">
-                <i>â™§</i>
+                <i>♧</i>
                 Select a student to view enrolled courses.
             </div>
+
         </div>
 
     </div>
@@ -300,30 +347,52 @@
 </section>
 
 
-<!-- EXISTING STUDENT DIRECTORY -->
+<!-- STUDENT DIRECTORY -->
 
 <section class="dashboard-section" id="students-section">
 
     <div class="table-panel">
 
         <div class="table-heading">
+
             <div>
                 <h2>Student Directory</h2>
                 <p>View, search and manage registered students.</p>
             </div>
 
-            <form action="{{ url_for('index') }}" method="GET"
-                  class="search-form">
+            <div class="directory-actions">
 
-                <span class="search-symbol">âŒ•</span>
+                <form action="{{ url_for('index') }}"
+                      method="GET"
+                      class="search-form">
 
-                <input type="text" name="search"
-                       placeholder="Search students..."
-                       value="{{ search }}">
+                    <span class="search-symbol">⌕</span>
 
-                <button type="submit">Search</button>
+                    <input type="text"
+                           name="search"
+                           placeholder="Search students..."
+                           value="{{ search }}">
 
-            </form>
+                    <button type="submit">Search</button>
+
+                </form>
+
+                <!-- ADMIN ONLY CSV EXPORT -->
+
+                {% if current_user.role == 'admin' %}
+
+                <a href="{{ url_for('export_students_csv') }}"
+                   class="export-csv-btn">
+
+                    <i class="fa-solid fa-file-csv"></i>
+                    <span>Export CSV</span>
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
         </div>
 
 
@@ -336,6 +405,7 @@
         <div class="table-wrapper">
 
             <table>
+
                 <thead>
                     <tr>
                         <th>STUDENT</th>
@@ -343,7 +413,10 @@
                         <th>COLLEGE</th>
                         <th>BRANCH</th>
                         <th>REGISTERED ON</th>
+
+                        {% if current_user.role == 'admin' %}
                         <th>ACTIONS</th>
+                        {% endif %}
                     </tr>
                 </thead>
 
@@ -354,7 +427,9 @@
                     <tr>
 
                         <td>
+
                             <div class="student-cell">
+
                                 <div class="student-avatar">
                                     {{ student.name[:1]|upper }}
                                 </div>
@@ -363,10 +438,13 @@
                                     <strong>{{ student.name }}</strong>
                                     <span>Student ID #{{ student.id }}</span>
                                 </div>
+
                             </div>
+
                         </td>
 
                         <td>{{ student.email }}</td>
+
                         <td>{{ student.college }}</td>
 
                         <td>
@@ -376,21 +454,34 @@
                         </td>
 
                         <td>
+
                             {% if student.created_at %}
-                                <div class="created-date">
-                                    <span>
-                                        {{ student.created_at.strftime('%d %b %Y') }}
-                                    </span>
-                                    <small>
-                                        {{ student.created_at.strftime('%I:%M %p') }}
-                                    </small>
-                                </div>
+
+                            <div class="created-date">
+
+                                <span>
+                                    {{ student.created_at.strftime('%d %b %Y') }}
+                                </span>
+
+                                <small>
+                                    {{ student.created_at.strftime('%I:%M %p') }}
+                                </small>
+
+                            </div>
+
                             {% else %}
-                                <span>Not available</span>
+
+                            <span>Not available</span>
+
                             {% endif %}
+
                         </td>
 
+
+                        {% if current_user.role == 'admin' %}
+
                         <td>
+
                             <div class="action-group">
 
                                 <a class="action-edit"
@@ -410,41 +501,54 @@
                                 </form>
 
                             </div>
+
                         </td>
+
+                        {% endif %}
 
                     </tr>
 
                     {% else %}
 
                     <tr>
-                        <td colspan="6">
+
+                        <td colspan="{{ 6 if current_user.role == 'admin' else 5 }}">
 
                             <div class="empty-state">
-                                <div class="empty-icon">â™™</div>
+
+                                <div class="empty-icon">♙</div>
+
                                 <h3>No students found</h3>
 
                                 <p>
+
                                     {% if search %}
                                         No matching records found for "{{ search }}".
                                     {% else %}
-                                        Start by adding your first student.
+                                        No student records are available.
                                     {% endif %}
+
                                 </p>
 
-                                {% if not search %}
-                                    <a href="{{ url_for('add_student') }}"
-                                       class="primary-btn">
-                                        + Register Student
-                                    </a>
+                                {% if not search and current_user.role == 'admin' %}
+
+                                <a href="{{ url_for('add_student') }}"
+                                   class="primary-btn">
+                                    + Register Student
+                                </a>
+
                                 {% endif %}
+
                             </div>
 
                         </td>
+
                     </tr>
 
                     {% endfor %}
 
                 </tbody>
+
             </table>
 
         </div>
@@ -457,27 +561,45 @@
         <div class="pagination-container">
 
             <div class="pagination-info">
+
                 Showing
-                <strong>{{ (students.page - 1) * students.per_page + 1 }}</strong>
+
+                <strong>
+                    {{ (students.page - 1) * students.per_page + 1 }}
+                </strong>
+
                 to
+
                 <strong>
                     {{ [students.page * students.per_page, students.total]|min }}
                 </strong>
+
                 of
+
                 <strong>{{ students.total }}</strong>
+
                 students
+
             </div>
+
 
             <div class="pagination-controls">
 
                 {% if students.has_prev %}
-                    <a class="page-btn"
-                       href="{{ url_for('index', page=students.prev_num, search=search) }}">
-                        â† Previous
-                    </a>
+
+                <a class="page-btn"
+                   href="{{ url_for('index', page=students.prev_num, search=search) }}">
+                    ← Previous
+                </a>
+
                 {% else %}
-                    <span class="page-btn disabled">â† Previous</span>
+
+                <span class="page-btn disabled">
+                    ← Previous
+                </span>
+
                 {% endif %}
+
 
                 {% for page_num in students.iter_pages(
                     left_edge=1,
@@ -489,27 +611,42 @@
                     {% if page_num %}
 
                         {% if page_num == students.page %}
-                            <span class="page-number active">{{ page_num }}</span>
+
+                            <span class="page-number active">
+                                {{ page_num }}
+                            </span>
+
                         {% else %}
+
                             <a class="page-number"
                                href="{{ url_for('index', page=page_num, search=search) }}">
                                 {{ page_num }}
                             </a>
+
                         {% endif %}
 
                     {% else %}
-                        <span class="page-dots">â€¦</span>
+
+                        <span class="page-dots">...</span>
+
                     {% endif %}
 
                 {% endfor %}
 
+
                 {% if students.has_next %}
-                    <a class="page-btn"
-                       href="{{ url_for('index', page=students.next_num, search=search) }}">
-                        Next â†’
-                    </a>
+
+                <a class="page-btn"
+                   href="{{ url_for('index', page=students.next_num, search=search) }}">
+                    Next →
+                </a>
+
                 {% else %}
-                    <span class="page-btn disabled">Next â†’</span>
+
+                <span class="page-btn disabled">
+                    Next →
+                </span>
+
                 {% endif %}
 
             </div>
@@ -518,9 +655,13 @@
 
         {% endif %}
 
+
         <div class="table-footer">
+
             Showing {{ students.items|length }} student record(s) on this page
+
             <span>StudentHub Management System</span>
+
         </div>
 
     </div>
@@ -533,99 +674,162 @@
 <style>
 
 .created-date {
-    display:flex;
-    flex-direction:column;
-    gap:4px;
-    font-size:13px;
-    color:#26364b;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: #26364b;
 }
 
 .created-date small {
-    font-size:11px;
-    color:#8994a5;
+    font-size: 11px;
+    color: #8994a5;
 }
 
+
+/* DIRECTORY ACTIONS */
+
+.directory-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+
+/* CSV EXPORT BUTTON */
+
+.export-csv-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 17px;
+    border-radius: 9px;
+    background: #eaf8f1;
+    border: 1px solid #c8ead8;
+    color: #07865e;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.export-csv-btn:hover {
+    background: #10a879;
+    border-color: #10a879;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.export-csv-btn i {
+    font-size: 15px;
+}
+
+
+/* PAGINATION */
+
 .pagination-container {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:18px;
-    padding:20px 24px;
-    border-top:1px solid #edf0f4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 20px 24px;
+    border-top: 1px solid #edf0f4;
 }
 
 .pagination-info {
-    font-size:13px;
-    color:#7b8797;
+    font-size: 13px;
+    color: #7b8797;
 }
 
 .pagination-info strong {
-    color:#26364b;
+    color: #26364b;
 }
 
 .pagination-controls {
-    display:flex;
-    align-items:center;
-    gap:7px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
 }
 
 .page-btn,
 .page-number {
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    min-width:36px;
-    height:36px;
-    padding:0 11px;
-    border:1px solid #e5eaf0;
-    border-radius:9px;
-    background:#fff;
-    color:#526174;
-    text-decoration:none;
-    font-size:12px;
-    font-weight:600;
-    transition:all .2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 11px;
+    border: 1px solid #e5eaf0;
+    border-radius: 9px;
+    background: #fff;
+    color: #526174;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all .2s ease;
 }
 
 .page-btn:hover,
 .page-number:hover {
-    border-color:#10a879;
-    color:#07865e;
-    background:#f0fbf6;
+    border-color: #10a879;
+    color: #07865e;
+    background: #f0fbf6;
 }
 
 .page-number.active {
-    background:#10a879;
-    border-color:#10a879;
-    color:white;
+    background: #10a879;
+    border-color: #10a879;
+    color: white;
 }
 
 .page-btn.disabled {
-    opacity:.4;
-    cursor:not-allowed;
+    opacity: .4;
+    cursor: not-allowed;
 }
 
 .page-dots {
-    color:#8994a5;
-    padding:0 4px;
+    color: #8994a5;
+    padding: 0 4px;
 }
 
-@media(max-width:650px) {
+
+/* RESPONSIVE */
+
+@media(max-width: 768px) {
+
+    .directory-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .directory-actions .search-form {
+        max-width: 100%;
+    }
+
+}
+
+@media(max-width: 650px) {
+
     .pagination-container {
-        flex-direction:column;
-        align-items:flex-start;
+        flex-direction: column;
+        align-items: flex-start;
     }
 
     .pagination-controls {
-        flex-wrap:wrap;
+        flex-wrap: wrap;
     }
+
 }
 
 </style>
 
 
-<!-- DAY 6 DASHBOARD JAVASCRIPT -->
+<!-- DASHBOARD JAVASCRIPT -->
 
 <script>
 
@@ -673,6 +877,8 @@ async function apiRequest(url, options = {}) {
 function showMessage(elementId, message, type) {
 
     const element = document.getElementById(elementId);
+
+    if (!element) return;
 
     element.textContent = message;
     element.className = "api-message " + type;
@@ -768,7 +974,12 @@ function renderCourseStatistics(courses) {
 
     const maximum = Math.max(
         ...courses.map(course =>
-            Number(course.enrolment_count ?? course.total_enrolments ?? course.enrolments ?? 0)
+            Number(
+                course.enrolment_count ??
+                course.total_enrolments ??
+                course.enrolments ??
+                0
+            )
         ),
         1
     );
@@ -817,7 +1028,7 @@ async function loadCourses() {
 
         const data = await apiRequest(API.courses);
 
-        coursesCache = getArray(data, ["courses"]);
+        coursesCache = getArray(data, ["courses", "items"]);
 
         renderCourses();
         updateCourseDropdown();
@@ -843,8 +1054,7 @@ function renderCourses() {
 
         container.innerHTML = `
             <div class="management-empty">
-                <i>â–¦</i>
-                No courses available. Create your first course.
+                No courses available.
             </div>
         `;
 
@@ -855,7 +1065,7 @@ function renderCourses() {
 
         <div class="course-card">
 
-            <div class="course-icon">â–¦</div>
+            <div class="course-icon">▦</div>
 
             <h3>${escapeHTML(course.name)}</h3>
 
@@ -867,12 +1077,12 @@ function renderCourses() {
 
                 <div class="course-detail">
                     <span>Instructor</span>
-                    <strong>${escapeHTML(course.instructor)}</strong>
+                    <strong>${escapeHTML(course.instructor || "-")}</strong>
                 </div>
 
                 <div class="course-detail">
                     <span>Duration</span>
-                    <strong>${escapeHTML(course.duration)}</strong>
+                    <strong>${escapeHTML(course.duration || "-")}</strong>
                 </div>
 
                 <div class="course-detail">
@@ -889,10 +1099,14 @@ function renderCourses() {
                     Available
                 </span>
 
+                {% if current_user.role == 'admin' %}
+
                 <button class="action-delete"
                         onclick="deleteCourse(${Number(course.id)})">
                     Delete
                 </button>
+
+                {% endif %}
 
             </div>
 
@@ -902,56 +1116,68 @@ function renderCourses() {
 }
 
 
-/* CREATE COURSE */
+/* CREATE COURSE - ADMIN ONLY */
 
-document.getElementById("courseForm").addEventListener("submit", async function(event) {
+const courseForm = document.getElementById("courseForm");
 
-    event.preventDefault();
+if (courseForm) {
 
-    const button = this.querySelector("button[type='submit']");
-    button.disabled = true;
-    button.textContent = "Creating...";
+    courseForm.addEventListener("submit", async function(event) {
 
-    const payload = {
-        name: document.getElementById("courseName").value.trim(),
-        description: document.getElementById("courseDescription").value.trim(),
-        instructor: document.getElementById("courseInstructor").value.trim(),
-        duration: document.getElementById("courseDuration").value.trim()
-    };
+        event.preventDefault();
 
-    try {
+        const button = this.querySelector("button[type='submit']");
 
-        await apiRequest(API.courses, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(payload)
-        });
+        button.disabled = true;
+        button.textContent = "Creating...";
 
-        showMessage("courseMessage", "Course created successfully!", "success");
+        const payload = {
+            name: document.getElementById("courseName").value.trim(),
+            description: document.getElementById("courseDescription").value.trim(),
+            instructor: document.getElementById("courseInstructor").value.trim(),
+            duration: document.getElementById("courseDuration").value.trim()
+        };
 
-        this.reset();
+        try {
 
-        await Promise.all([
-            loadCourses(),
-            loadDashboardStats()
-        ]);
+            await apiRequest(API.courses, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
 
-    } catch (error) {
+            showMessage(
+                "courseMessage",
+                "Course created successfully!",
+                "success"
+            );
 
-        showMessage("courseMessage", error.message, "error");
+            this.reset();
 
-    } finally {
+            await Promise.all([
+                loadCourses(),
+                loadDashboardStats()
+            ]);
 
-        button.disabled = false;
-        button.textContent = "ï¼‹ Create Course";
-    }
+        } catch (error) {
 
-});
+            showMessage("courseMessage", error.message, "error");
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "+ Create Course";
+
+        }
+
+    });
+
+}
 
 
-/* DELETE COURSE */
+/* DELETE COURSE - ADMIN ONLY */
 
 async function deleteCourse(courseId) {
 
@@ -965,7 +1191,11 @@ async function deleteCourse(courseId) {
             method: "DELETE"
         });
 
-        showMessage("courseMessage", "Course deleted successfully.", "success");
+        showMessage(
+            "courseMessage",
+            "Course deleted successfully.",
+            "success"
+        );
 
         await Promise.all([
             loadCourses(),
@@ -974,7 +1204,8 @@ async function deleteCourse(courseId) {
 
     } catch (error) {
 
-        showMessage("courseMessage", error.message, "error");
+        alert(error.message);
+
     }
 }
 
@@ -993,8 +1224,12 @@ async function loadStudents() {
 
     } catch (error) {
 
-        document.getElementById("enrolStudent").innerHTML =
-            `<option value="">Unable to load students</option>`;
+        const enrolSelect = document.getElementById("enrolStudent");
+
+        if (enrolSelect) {
+            enrolSelect.innerHTML =
+                `<option value="">Unable to load students</option>`;
+        }
 
         document.getElementById("viewStudent").innerHTML =
             `<option value="">Unable to load students</option>`;
@@ -1015,11 +1250,15 @@ function updateStudentDropdowns() {
         </option>
     `).join("");
 
-    enrolSelect.innerHTML =
-        `<option value="">Select a student</option>` + options;
+    if (enrolSelect) {
+        enrolSelect.innerHTML =
+            `<option value="">Select a student</option>` + options;
+    }
 
-    viewSelect.innerHTML =
-        `<option value="">Select a student</option>` + options;
+    if (viewSelect) {
+        viewSelect.innerHTML =
+            `<option value="">Select a student</option>` + options;
+    }
 }
 
 
@@ -1028,6 +1267,8 @@ function updateStudentDropdowns() {
 function updateCourseDropdown() {
 
     const select = document.getElementById("enrolCourse");
+
+    if (!select) return;
 
     select.innerHTML =
         `<option value="">Select a course</option>` +
@@ -1039,81 +1280,93 @@ function updateCourseDropdown() {
 }
 
 
-/* CREATE ENROLMENT */
+/* CREATE ENROLMENT - ADMIN ONLY */
 
-document.getElementById("enrolmentForm").addEventListener("submit", async function(event) {
+const enrolmentForm = document.getElementById("enrolmentForm");
 
-    event.preventDefault();
+if (enrolmentForm) {
 
-    const studentId = document.getElementById("enrolStudent").value;
-    const courseId = document.getElementById("enrolCourse").value;
+    enrolmentForm.addEventListener("submit", async function(event) {
 
-    if (!studentId || !courseId) {
+        event.preventDefault();
 
-        showMessage(
-            "enrolmentMessage",
-            "Please select both student and course.",
-            "error"
-        );
+        const studentId = document.getElementById("enrolStudent").value;
+        const courseId = document.getElementById("enrolCourse").value;
 
-        return;
-    }
+        if (!studentId || !courseId) {
 
-    const button = this.querySelector("button[type='submit']");
-    button.disabled = true;
-    button.textContent = "Enrolling...";
+            showMessage(
+                "enrolmentMessage",
+                "Please select both student and course.",
+                "error"
+            );
 
-    try {
+            return;
+        }
 
-        await apiRequest(API.enrolments, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                student_id: Number(studentId),
-                course_id: Number(courseId)
-            })
-        });
+        const button = this.querySelector("button[type='submit']");
 
-        showMessage(
-            "enrolmentMessage",
-            "Student enrolled successfully!",
-            "success"
-        );
+        button.disabled = true;
+        button.textContent = "Enrolling...";
 
-        document.getElementById("viewStudent").value = studentId;
+        try {
 
-        await Promise.all([
-            loadDashboardStats(),
-            loadStudentCourses(studentId)
-        ]);
+            await apiRequest(API.enrolments, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    student_id: Number(studentId),
+                    course_id: Number(courseId)
+                })
+            });
 
-    } catch (error) {
+            showMessage(
+                "enrolmentMessage",
+                "Student enrolled successfully!",
+                "success"
+            );
 
-        showMessage("enrolmentMessage", error.message, "error");
+            document.getElementById("viewStudent").value = studentId;
 
-    } finally {
+            await Promise.all([
+                loadDashboardStats(),
+                loadStudentCourses(studentId)
+            ]);
 
-        button.disabled = false;
-        button.textContent = "ï¼‹ Enrol Student";
-    }
+        } catch (error) {
 
-});
+            showMessage("enrolmentMessage", error.message, "error");
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "+ Enrol Student";
+
+        }
+
+    });
+
+}
 
 
-/* LOAD STUDENT COURSES */
+/* STUDENT COURSE LOOKUP */
 
 document.getElementById("viewStudent").addEventListener("change", function() {
 
     if (this.value) {
+
         loadStudentCourses(this.value);
+
     } else {
+
         document.getElementById("studentCourses").innerHTML = `
             <div class="management-empty">
                 Select a student to view enrolled courses.
             </div>
         `;
+
     }
 
 });
@@ -1130,13 +1383,15 @@ async function loadStudentCourses(studentId) {
 
         const data = await apiRequest(`/api/students/${studentId}/courses`);
 
-        const enrolledCourses = getArray(data, ["courses", "enrolments", "enrollments"]);
+        const enrolledCourses = getArray(
+            data,
+            ["courses", "enrolments", "enrollments", "items"]
+        );
 
         if (!enrolledCourses.length) {
 
             container.innerHTML = `
                 <div class="management-empty">
-                    <i>â™§</i>
                     This student is not enrolled in any courses.
                 </div>
             `;
@@ -1166,15 +1421,23 @@ async function loadStudentCourses(studentId) {
 
                             return `
                                 <tr>
+
                                     <td>
                                         <strong>${escapeHTML(course.name)}</strong>
                                     </td>
 
-                                    <td>${escapeHTML(course.instructor || "-")}</td>
+                                    <td>
+                                        ${escapeHTML(course.instructor || "-")}
+                                    </td>
 
-                                    <td>${escapeHTML(course.duration || "-")}</td>
+                                    <td>
+                                        ${escapeHTML(course.duration || "-")}
+                                    </td>
 
-                                    <td>${escapeHTML(item.enrolled_at || "-")}</td>
+                                    <td>
+                                        ${escapeHTML(item.enrolled_at || "-")}
+                                    </td>
+
                                 </tr>
                             `;
 
@@ -1194,7 +1457,9 @@ async function loadStudentCourses(studentId) {
                 ${escapeHTML(error.message)}
             </div>
         `;
+
     }
+
 }
 
 
@@ -1213,6 +1478,3 @@ document.addEventListener("DOMContentLoaded", async function() {
 </script>
 
 {% endblock %}
-
-
-
