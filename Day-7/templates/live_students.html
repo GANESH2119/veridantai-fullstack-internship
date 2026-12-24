@@ -1,0 +1,474 @@
+{% extends "base.html" %}
+
+{% block title %}Live Student Directory | StudentHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .live-page {
+        padding: 10px 0 30px;
+    }
+
+    .live-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+    }
+
+    .live-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 0 7px;
+    }
+
+    .live-header p {
+        margin: 0;
+        color: #718096;
+    }
+
+    .live-card {
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 5px 20px rgba(20, 35, 60, 0.04);
+        margin-bottom: 22px;
+    }
+
+    .live-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .live-search {
+        width: 100%;
+        max-width: 380px;
+        padding: 12px 15px;
+        border: 1px solid #dce3eb;
+        border-radius: 10px;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .live-search:focus {
+        border-color: #4776e6;
+        box-shadow: 0 0 0 3px rgba(71, 118, 230, 0.12);
+    }
+
+    .live-btn {
+        border: none;
+        border-radius: 9px;
+        padding: 11px 17px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .live-btn-primary {
+        background: #315fe8;
+        color: white;
+    }
+
+    .live-btn-primary:hover {
+        background: #244bc4;
+    }
+
+    .live-btn-edit {
+        background: #edf3ff;
+        color: #315fe8;
+        padding: 7px 12px;
+    }
+
+    .live-btn-delete {
+        background: #fff0f0;
+        color: #dc3545;
+        padding: 7px 12px;
+    }
+
+    .live-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .live-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .live-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+    }
+
+    .live-table th {
+        text-align: left;
+        padding: 14px 13px;
+        background: #f7f9fc;
+        color: #667085;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid #e8edf3;
+    }
+
+    .live-table td {
+        padding: 15px 13px;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 14px;
+        color: #344054;
+    }
+
+    .live-table tbody tr:hover {
+        background: #fafcff;
+    }
+
+    .live-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .live-status {
+        padding: 15px;
+        border-radius: 10px;
+        margin: 15px 0;
+        font-size: 14px;
+        display: none;
+    }
+
+    .live-status.error {
+        display: block;
+        background: #fff0f0;
+        color: #b42318;
+    }
+
+    .live-status.success {
+        display: block;
+        background: #ecfdf3;
+        color: #027a48;
+    }
+
+    .live-status.loading {
+        display: block;
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .live-empty {
+        text-align: center;
+        padding: 45px 15px;
+        color: #718096;
+        display: none;
+    }
+
+    .live-empty h3 {
+        color: #344054;
+        margin-bottom: 8px;
+    }
+
+    .live-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+
+    .live-pagination p {
+        margin: 0;
+        color: #667085;
+        font-size: 13px;
+    }
+
+    .live-pagination-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .live-btn-secondary {
+        background: #f0f2f5;
+        color: #344054;
+    }
+
+    .live-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .live-form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .live-form-group label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #344054;
+    }
+
+    .live-form-group input,
+    .live-form-group select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #dce3eb;
+        border-radius: 9px;
+        outline: none;
+        font-size: 14px;
+        background: white;
+    }
+
+    .live-form-group input:focus,
+    .live-form-group select:focus {
+        border-color: #4776e6;
+        box-shadow: 0 0 0 3px rgba(71, 118, 230, 0.10);
+    }
+
+    .live-form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .live-form-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 20px;
+    }
+
+    .live-hidden {
+        display: none !important;
+    }
+
+    @media (max-width: 650px) {
+        .live-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .live-card {
+            padding: 17px;
+        }
+
+        .live-header h1 {
+            font-size: 23px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="live-page">
+
+    <div class="live-header">
+        <div>
+            <h1>Live Student Directory</h1>
+            <p>Manage and explore student records without refreshing the page.</p>
+        </div>
+
+        {% if current_user %}
+        <button
+            type="button"
+            class="live-btn live-btn-primary"
+            id="showAddFormBtn">
+            + Add Student
+        </button>
+        {% endif %}
+    </div>
+
+
+    <div id="liveMessage" class="live-status" role="alert"></div>
+
+
+    {% if current_user %}
+    <section class="live-card live-hidden" id="studentFormCard">
+
+        <h2 class="live-form-title" id="studentFormTitle">
+            Add New Student
+        </h2>
+
+        <form id="studentForm">
+
+            <input type="hidden" id="studentId">
+
+            <div class="live-form-grid">
+
+                <div class="live-form-group">
+                    <label for="studentName">Full Name *</label>
+                    <input
+                        type="text"
+                        id="studentName"
+                        maxlength="100"
+                        placeholder="Enter student name"
+                        required>
+                </div>
+
+                <div class="live-form-group">
+                    <label for="studentEmail">Email Address *</label>
+                    <input
+                        type="email"
+                        id="studentEmail"
+                        maxlength="120"
+                        placeholder="Enter email address"
+                        required>
+                </div>
+
+                <div class="live-form-group">
+                    <label for="studentCollege">College Name *</label>
+                    <input
+                        type="text"
+                        id="studentCollege"
+                        maxlength="150"
+                        placeholder="Enter college name"
+                        required>
+                </div>
+
+                <div class="live-form-group">
+                    <label for="studentBranch">Branch *</label>
+                    <select id="studentBranch" required>
+                        <option value="">Select Branch</option>
+                        <option value="CSE">CSE</option>
+                        <option value="AI & DS">AI & DS</option>
+                        <option value="AI & ML">AI & ML</option>
+                        <option value="ECE">ECE</option>
+                        <option value="EEE">EEE</option>
+                        <option value="IT">IT</option>
+                        <option value="MECH">MECH</option>
+                        <option value="CIVIL">CIVIL</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="live-form-actions">
+                <button
+                    type="submit"
+                    class="live-btn live-btn-primary"
+                    id="saveStudentBtn">
+                    Save Student
+                </button>
+
+                <button
+                    type="button"
+                    class="live-btn live-btn-secondary"
+                    id="cancelFormBtn">
+                    Cancel
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+    {% endif %}
+
+
+    <section class="live-card">
+
+        <div class="live-toolbar">
+
+            <div>
+                <h2 style="font-size:18px; margin:0 0 5px;">
+                    Student Records
+                </h2>
+
+                <p style="font-size:13px; color:#718096; margin:0;">
+                    Search and manage registered students.
+                </p>
+            </div>
+
+            <input
+                type="search"
+                id="studentSearch"
+                class="live-search"
+                placeholder="Search name, email, college or branch..."
+                autocomplete="off">
+
+        </div>
+
+
+        <div class="live-table-wrap">
+
+            <table class="live-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>College</th>
+                        <th>Branch</th>
+
+                        {% if current_user %}
+                        <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody id="studentTableBody">
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div id="loadingState" class="live-empty">
+            <h3>Loading students...</h3>
+            <p>Please wait while records are being fetched.</p>
+        </div>
+
+
+        <div id="emptyState" class="live-empty">
+            <h3>No students found</h3>
+            <p>There are no student records matching your search.</p>
+        </div>
+
+
+        <div class="live-pagination">
+
+            <p id="paginationInfo">
+                Showing 0 students
+            </p>
+
+            <div class="live-pagination-actions">
+
+                <button
+                    type="button"
+                    class="live-btn live-btn-secondary"
+                    id="previousPageBtn"
+                    disabled>
+                    Previous
+                </button>
+
+                <button
+                    type="button"
+                    class="live-btn live-btn-secondary"
+                    id="nextPageBtn"
+                    disabled>
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/live_students.js') }}" defer></script>
+{% endblock %}

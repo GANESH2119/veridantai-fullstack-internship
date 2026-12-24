@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Student | StudentHub{% endblock %}
+
+{% block content %}
+
+<div class="form-container">
+    <div class="form-heading">
+        <p class="eyebrow">UPDATE RECORD</p>
+        <h1>Edit Student</h1>
+        <p>Update the student's registration details.</p>
+    </div>
+
+    <form method="POST" class="student-form">
+
+        <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" name="name"
+                   value="{{ request.form.get('name', student.name) }}"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" name="email"
+                   value="{{ request.form.get('email', student.email) }}"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>College Name *</label>
+            <input type="text" name="college"
+                   value="{{ request.form.get('college', student.college) }}"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Branch *</label>
+            <select name="branch" required>
+                {% for branch in ['CSE', 'AI & DS', 'AI & ML', 'ECE', 'EEE', 'IT', 'MECH', 'CIVIL'] %}
+                <option value="{{ branch }}"
+                    {% if request.form.get('branch', student.branch) == branch %}selected{% endif %}>
+                    {{ branch }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('index') }}" class="cancel-btn">Cancel</a>
+            <button type="submit" class="primary-btn">Save Changes</button>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
