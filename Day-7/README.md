@@ -1,104 +1,90 @@
-# StudentHub – Student Management System
+# Day 7 – StudentHub: User Roles, Search & CSV Export
 
-StudentHub is a web-based Student Management System developed using Python Flask, HTML, CSS, JavaScript, and SQLite. It provides user authentication, student record management, and RESTful API operations with input validation and error handling.
+A Flask-based Student Management System enhanced with role-based access control, student and course search, pagination, and secure CSV export functionality.
 
-## Project Information
+## Project Overview
 
-| Detail | Information |
-|---|---|
-| Project Name | StudentHub |
-| Developer | Ganesh Pudi |
-| Project | Day-4 – Full Stack Web Development Internship |
-| Backend | Python Flask |
-| Frontend | HTML, CSS, JavaScript |
-| Database | SQLite |
-| API Format | REST API (JSON) |
-| Testing | Pytest |
+Day 7 focuses on improving StudentHub with role-based permissions, efficient data retrieval, and administrative reporting.
 
-## Technologies Used
+The application supports two user roles:
 
-- Python
-- Flask
-- Flask-SQLAlchemy
-- SQLite
-- HTML5
-- CSS3
-- JavaScript
-- REST API
-- Postman
-- Pytest
-- Gunicorn
-- python-dotenv
+- **Admin:** Can manage students, courses, and enrolments.
+- **Viewer:** Can access dashboard information and view records without modifying data.
 
 ## Features
 
-### User Authentication
-- User registration and login.
-- Password hashing.
-- Session-based authentication.
-- Protected student management routes.
-- Logout functionality.
+### 1. User Role Management
+- Implemented Admin and Viewer roles.
+- New users receive the Viewer role by default.
+- Role-based access control for protected operations.
+- Unauthorized mutation requests from Viewers return HTTP 403.
 
-### Student Management
-- Add new student records.
-- View student information.
-- Update existing student details.
-- Delete student records.
-- Store student creation date and time.
-- Validate student information.
-- Prevent duplicate email addresses.
+### 2. Student Management
+- Search students.
+- Filter students by branch.
+- Filter students by course.
+- Pagination support.
+- Admin-only student creation, editing, and deletion.
 
-### REST API
-- Retrieve all student records.
-- Retrieve a student using their ID.
-- Create student records through POST.
-- Update student records through PUT.
-- Delete student records through DELETE.
-- Search students using query parameters.
-- Paginate student records.
-- Return JSON responses with appropriate HTTP status codes.
+### 3. Course Management
+- Search courses by name.
+- Pagination support.
+- Admin-only course creation and deletion.
+- View available course information.
 
-### Validation and Error Handling
-- Validate required fields.
-- Validate email addresses.
-- Handle duplicate email addresses.
-- Return appropriate JSON error responses.
-- Handle unauthorized requests.
-- Handle missing student records.
-- Handle unsupported API methods.
+### 4. CSV Export
+- Admin-only student CSV export.
+- Includes student ID, name, email, college, branch, enrolled courses, and registration date.
+- CSV formula injection protection for values beginning with `=`, `+`, `-`, and `@`.
+- Automatic CSV file download.
+
+### 5. Testing
+- Automated tests using Pytest.
+- Authentication and authorization tests.
+- Admin and Viewer permission tests.
+- Student and course API tests.
+- Search, pagination, and CSV export tests.
+
+**Test Result:** 70 tests passed.
+
+## Technology Stack
+
+- Python
+- Flask
+- Flask-Login
+- Flask-SQLAlchemy
+- PostgreSQL
+- Flask-Migrate / Alembic
+- HTML
+- CSS
+- JavaScript
+- Pytest
+- Gunicorn
+- Render
 
 ## Project Structure
 
 ```text
-Day-4/
+Day-7/
 │
 ├── app.py
 ├── requirements.txt
-├── .env
-├── .gitignore
+├── README.md
 │
-├── instance/
-│   └── studenthub.db
+├── migrations/
+│   └── versions/
 │
 ├── templates/
 │   ├── base.html
 │   ├── index.html
-│   ├── login.html
-│   ├── register.html
-│   ├── dashboard.html
-│   ├── add_student.html
-│   └── edit_student.html
+│   └── ...
 │
 ├── static/
 │   ├── css/
-│   │   └── style.css
 │   └── js/
 │
-├── tests/
-│   └── test_app.py
-│
-└── docs/
-    └── Day-4-Student-API.postman_collection.json
+└── tests/
+    └── test_app.py
 ```
 
 ## Installation and Setup
@@ -109,10 +95,10 @@ Day-4/
 git clone https://github.com/GANESH2119/veridantai-fullstack-internship.git
 ```
 
-### 2. Navigate to Day-4
+### 2. Navigate to Day-7
 
 ```bash
-cd veridantai-fullstack-internship/Day-4
+cd veridantai-fullstack-internship/Day-7
 ```
 
 ### 3. Create a Virtual Environment
@@ -121,255 +107,112 @@ cd veridantai-fullstack-internship/Day-4
 python -m venv venv
 ```
 
-### 4. Activate the Virtual Environment
-
-Windows PowerShell:
+Activate it on Windows:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-### 5. Install Dependencies
+### 4. Install Dependencies
 
 ```bash
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
-### 6. Configure Environment Variables
+### 5. Configure Environment Variables
 
-Create a `.env` file in the Day-4 directory.
+Create a `.env` file locally with the required configuration:
 
 ```env
-SECRET_KEY=your_generated_secret_key
+SECRET_KEY=your-secret-key
+DATABASE_URL=your-postgresql-database-url
 ```
 
-Use a secure, randomly generated secret key. Do not commit the `.env` file to GitHub.
+Do not commit `.env` or expose database credentials.
+
+### 6. Apply Database Migrations
+
+```bash
+flask --app app db upgrade
+```
 
 ### 7. Run the Application
 
 ```bash
-python app.py
+flask --app app run
 ```
 
-Open the application in your browser:
+Open the local application at:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-## REST API Documentation
+## API Endpoints
 
-Base URL:
-
-```text
-http://127.0.0.1:5000
-```
-
-### API Endpoints
-
-| HTTP Method | Endpoint | Description | Status Code |
-|---|---|---|---|
-| GET | `/api/students` | Retrieve all students | 200 |
-| GET | `/api/students/<id>` | Retrieve a student by ID | 200 |
-| POST | `/api/students` | Create a student | 201 |
-| PUT | `/api/students/<id>` | Update a student | 200 |
-| DELETE | `/api/students/<id>` | Delete a student | 204 |
-
-### 1. Get All Students
-
-```http
-GET /api/students
-```
-
-Retrieves student records with pagination and search support.
-
-Optional query parameters:
-
-| Parameter | Description | Default |
+| Method | Endpoint | Description |
 |---|---|---|
-| search | Search student records | Empty |
-| page | Page number | 1 |
-| per_page | Records per page (maximum 50) | 10 |
+| GET | `/api/students` | Retrieve students with search, filters, and pagination |
+| GET | `/api/courses` | Retrieve courses with search and pagination |
+| GET | `/api/students/export` | Export student records as CSV (Admin only) |
 
-Example:
+### Student API Query Parameters
 
-```http
-GET /api/students?page=1&per_page=10
-```
+- `search` – Search student records.
+- `branch` – Filter by branch.
+- `course_id` – Filter by course.
+- `page` – Select page number.
+- `per_page` – Set records per page.
 
-Search example:
+### Course API Query Parameters
 
-```http
-GET /api/students?search=Rahul
-```
+- `search` – Search courses by name.
+- `page` – Select page number.
+- `per_page` – Set records per page.
 
-### 2. Get Student by ID
+## Role Permissions
 
-```http
-GET /api/students/1
-```
+| Operation | Admin | Viewer |
+|---|---|---|
+| View Dashboard | Yes | Yes |
+| View Students | Yes | Yes |
+| Add Student | Yes | No |
+| Edit Student | Yes | No |
+| Delete Student | Yes | No |
+| View Courses | Yes | Yes |
+| Add Course | Yes | No |
+| Delete Course | Yes | No |
+| Manage Enrolments | Yes | No |
+| Export CSV | Yes | No |
 
-Retrieves the details of a specific student.
+## Running Tests
 
-Returns `404 Not Found` if the student does not exist.
-
-### 3. Create Student
-
-```http
-POST /api/students
-```
-
-Request body:
-
-```json
-{
-    "name": "Rahul Kumar",
-    "email": "rahul@example.com",
-    "college": "ABC Engineering College",
-    "branch": "CSE"
-}
-```
-
-Successful response: `201 Created`
-
-### 4. Update Student
-
-```http
-PUT /api/students/1
-```
-
-Request body:
-
-```json
-{
-    "name": "Rahul Kumar",
-    "email": "rahul@example.com",
-    "college": "ABC Engineering College",
-    "branch": "CSE-AI"
-}
-```
-
-Successful response: `200 OK`
-
-Authentication is required.
-
-### 5. Delete Student
-
-```http
-DELETE /api/students/1
-```
-
-Deletes the specified student record.
-
-Successful response: `204 No Content`
-
-Authentication is required.
-
-## HTTP Status Codes
-
-| Status Code | Description |
-|---|---|
-| 200 | Request successful |
-| 201 | Resource created successfully |
-| 204 | Resource deleted successfully |
-| 400 | Bad request |
-| 401 | Unauthorized |
-| 404 | Resource not found |
-| 405 | Method not allowed |
-| 409 | Duplicate resource conflict |
-| 500 | Internal server error |
-
-## API Testing with Postman
-
-The REST API endpoints were tested using Postman.
-
-The Postman collection is available in:
-
-```text
-docs/Day-4-Student-API.postman_collection.json
-```
-
-The collection includes:
-
-- Get All Students
-- Get Student By ID
-- Create Student
-- Update Student
-- Delete Student
-
-## Automated Testing
-
-The application uses Pytest for automated testing.
-
-Run the test suite:
+Run the automated test suite:
 
 ```bash
-python -m pytest -v
+pytest -v
 ```
 
-The test cases cover:
+**Verification Result: 70 passed**
 
-- Retrieving student records.
-- Creating student records.
-- Invalid email validation.
-- Unauthorized API requests.
-- Login authentication.
-- Protected student routes.
-- Retrieving a student by ID.
-- Handling non-existent student records.
-- Unauthorized PUT requests.
-- Unauthorized DELETE requests.
+## Database Migration
 
-**Test Result:** 10 tests passed.
+The project uses Flask-Migrate and Alembic to manage database schema changes.
+
+The Day-7 migration introduces user roles and updates existing user records.
 
 ## Deployment
 
-The application is configured to use Gunicorn as its production WSGI server.
+The application is deployed using Render with PostgreSQL as the production database and Gunicorn as the application server.
 
-Start the application using:
-
-```bash
-gunicorn app:app
-```
-
-The deployment platform must have the following environment variable configured:
-
-```text
-SECRET_KEY
-```
-
-**Live Application URL:** To be added after deployment.
-
-## Security Practices
-
-- Passwords are stored using secure password hashing.
-- Secret keys are maintained through environment variables.
-- `.env` files are excluded from version control.
-- Database files are excluded from version control.
-- Protected operations require authentication.
-- API requests are validated before database operations.
-
-## Learning Outcomes
-
-- Developed a Flask-based web application.
-- Implemented user authentication and session management.
-- Performed CRUD operations using SQLite.
-- Designed and implemented RESTful API endpoints.
-- Implemented pagination and search functionality.
-- Handled API errors using JSON responses.
-- Tested API endpoints using Postman.
-- Created automated test cases using Pytest.
-- Configured application dependencies and environment variables.
-- Prepared the application for production deployment.
-
-## Developer
+## Author
 
 **Ganesh Pudi**
 
-B.Tech – Computer Science and Engineering (AI & Data Science)
-
 GitHub: https://github.com/GANESH2119
 
-## Conclusion
+Repository: https://github.com/GANESH2119/veridantai-fullstack-internship
 
-StudentHub demonstrates the development of a full-stack student management application using Flask, SQLite, and REST APIs. The project includes authentication, student record management, API validation, pagination, error handling, and automated testing.
+---
+
+*Day 7 – Full Stack Development Internship*
