@@ -224,6 +224,12 @@ class User(db.Model):
         default=None
     )
 
+    last_failed_login_at = db.Column(
+    db.DateTime(timezone=True),
+    nullable=True,
+    default=None
+)
+
     created_at = db.Column(
         db.DateTime,
         default=lambda: datetime.now(timezone.utc)
@@ -565,20 +571,24 @@ def normalize_datetime(value):
 
 def is_account_locked(user):
 
-    if not user or not user.locked_until:
+    if not user:
         return False
 
-    locked_until = normalize_datetime(
-        user.locked_until
-    )
+    now = get_utc_now()
 
-    if get_utc_now() < locked_until:
-        return True
+    # Check whether the account is currently locked.
+    if user.locked_until:
+        locked_until = normalize_datetime(user.locked_until)
 
-    user.failed_login_attempts = 0
-    user.locked_until = None
+        if now < locked_until:
+            return True
 
-    db.session.commit()
+        # Lockout period has expired.
+        user.failed_login_attempts = 0
+        user.locked_until = None
+        user.last_failed_login_at = None
+
+        db.session.commit()
 
     return False
 
@@ -588,18 +598,35 @@ def register_failed_login(user):
     if user is None:
         return
 
+    now = get_utc_now()
+
+    # Do not count attempts while the account is locked.
     if is_account_locked(user):
         return
 
+    last_failed = normalize_datetime(
+        user.last_failed_login_at
+    )
+
+    # Expire attempts older than the 15-minute window.
+    if (
+        last_failed is None
+        or now - last_failed >= timedelta(minutes=LOCKOUT_MINUTES)
+    ):
+        user.failed_login_attempts = 0
+
+    # Record the current failed attempt.
     user.failed_login_attempts = (
         (user.failed_login_attempts or 0) + 1
     )
 
+    user.last_failed_login_at = now
+
+    # Lock account after five failed attempts.
     if user.failed_login_attempts >= MAX_LOGIN_ATTEMPTS:
 
         user.locked_until = (
-            get_utc_now()
-            + timedelta(minutes=LOCKOUT_MINUTES)
+            now + timedelta(minutes=LOCKOUT_MINUTES)
         )
 
     db.session.commit()
@@ -609,6 +636,7 @@ def reset_login_attempts(user):
 
     user.failed_login_attempts = 0
     user.locked_until = None
+    user.last_failed_login_at = None
 
     db.session.commit()
 

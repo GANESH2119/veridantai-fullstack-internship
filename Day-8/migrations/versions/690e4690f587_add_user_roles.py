@@ -1,38 +1,49 @@
-﻿"""Add user roles
+﻿"""Add user roles.
 
 Revision ID: 690e4690f587
 Revises: 634f549b9e16
-Create Date: 2026-12-24 19:06:26.051615
 """
 
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy import inspect
 
-revision = '690e4690f587'
-down_revision = '634f549b9e16'
+revision = "690e4690f587"
+down_revision = "634f549b9e16"
 branch_labels = None
 depends_on = None
 
 
 def upgrade():
-    # Add role column temporarily as nullable
-    op.add_column(
-        'users',
-        sa.Column('role', sa.String(length=20), nullable=True)
+    bind = op.get_bind()
+
+    # Check whether the role column already exists.
+    columns = {
+        column["name"]
+        for column in inspect(bind).get_columns("users")
+    }
+
+    if "role" not in columns:
+        op.add_column(
+            "users",
+            sa.Column("role", sa.String(length=20), nullable=True)
+        )
+
+    # Assign a temporary role to existing accounts.
+    op.execute(
+        "UPDATE users SET role = 'admin' WHERE role IS NULL"
     )
 
-    # Give existing users admin access
-    op.execute("UPDATE users SET role = 'admin' WHERE role IS NULL")
-
-    # Make role mandatory and set viewer as database default
-    op.alter_column(
-        'users',
-        'role',
-        existing_type=sa.String(length=20),
-        nullable=False,
-        server_default='viewer'
-    )
+    # SQLite-compatible way to enforce NOT NULL and default.
+    with op.batch_alter_table("users") as batch_op:
+        batch_op.alter_column(
+            "role",
+            existing_type=sa.String(length=20),
+            nullable=False,
+            server_default="viewer"
+        )
 
 
 def downgrade():
-    op.drop_column('users', 'role')
+    with op.batch_alter_table("users") as batch_op:
+        batch_op.drop_column("role")

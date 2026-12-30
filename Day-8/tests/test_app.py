@@ -1382,7 +1382,6 @@ def test_audit_logs_pagination(authenticated_client):
     assert len(data["items"]) == 2
     assert data["has_next"] is True
 
-
 # ==================================================
 # DAY 8 - LOGIN SECURITY TESTS
 # ==================================================
@@ -1456,6 +1455,46 @@ def test_successful_login_resets_failed_attempts(client):
         ).first()
 
         assert user.failed_login_attempts == 0
+        assert user.locked_until is None
+        assert user.last_failed_login_at is None
+
+
+def test_old_failed_login_attempts_expire(client):
+
+    from datetime import datetime, timedelta, timezone
+
+    with app.app_context():
+
+        user = User(
+            name="Expiry Test",
+            email="expiry@example.com",
+            role="viewer",
+            failed_login_attempts=4,
+            last_failed_login_at=(
+                datetime.now(timezone.utc) - timedelta(minutes=16)
+            )
+        )
+
+        user.set_password("CorrectPassword123")
+
+        db.session.add(user)
+        db.session.commit()
+
+    client.post(
+        "/login",
+        data={
+            "email": "expiry@example.com",
+            "password": "WrongPassword123"
+        }
+    )
+
+    with app.app_context():
+
+        user = User.query.filter_by(
+            email="expiry@example.com"
+        ).first()
+
+        assert user.failed_login_attempts == 1
         assert user.locked_until is None
 
 
