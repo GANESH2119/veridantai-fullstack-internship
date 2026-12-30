@@ -943,6 +943,25 @@ def logout():
 
 
 # ==================================================
+# ADMIN USER MANAGEMENT
+# ==================================================
+
+@app.route("/admin/users")
+@login_required
+@admin_required
+def admin_users():
+
+    users = User.query.order_by(
+        User.id.asc()
+    ).all()
+
+    return render_template(
+        "users.html",
+        users=users
+    )
+
+
+# ==================================================
 # MAIN DASHBOARD
 # ==================================================
 
