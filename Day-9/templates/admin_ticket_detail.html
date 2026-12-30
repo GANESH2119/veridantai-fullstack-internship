@@ -1,0 +1,252 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Ticket | StudentHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-ticket-page {
+        max-width: 950px;
+        margin: auto;
+    }
+
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+        font-size: 27px;
+        margin-bottom: 7px;
+    }
+
+    .page-header p {
+        color: #64748b;
+    }
+
+    .ticket-card, .response-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 22px;
+    }
+
+    .ticket-meta {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .meta-label {
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 6px;
+    }
+
+    .meta-value {
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .ticket-subject {
+        font-size: 21px;
+        margin-bottom: 12px;
+    }
+
+    .ticket-message {
+        background: #f8fafc;
+        padding: 18px;
+        border-radius: 9px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .response-card h2 {
+        margin-top: 0;
+        font-size: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .form-group textarea, .form-group select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font: inherit;
+        box-sizing: border-box;
+    }
+
+    .form-group textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .existing-reply {
+        background: #eff6ff;
+        border-left: 4px solid #2563eb;
+        padding: 15px;
+        border-radius: 7px;
+        margin-bottom: 22px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .btn-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .save-btn {
+        padding: 12px 22px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .back-btn {
+        display: inline-block;
+        padding: 12px 18px;
+        background: #f1f5f9;
+        color: #334155;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    @media(max-width: 650px) {
+        .ticket-meta {
+            grid-template-columns: 1fr;
+        }
+
+        .ticket-card, .response-card {
+            padding: 17px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-ticket-page">
+
+    <div class="page-header">
+        <h1>Manage Ticket #{{ ticket.id }}</h1>
+        <p>Review the student's request and provide a response.</p>
+    </div>
+
+    <div class="ticket-card">
+
+        <div class="ticket-meta">
+            <div>
+                <div class="meta-label">Student</div>
+                <div class="meta-value">
+                    {{ ticket.user.name if ticket.user else "Unknown" }}
+                </div>
+            </div>
+
+            <div>
+                <div class="meta-label">Email</div>
+                <div class="meta-value">
+                    {{ ticket.user.email if ticket.user else "-" }}
+                </div>
+            </div>
+
+            <div>
+                <div class="meta-label">Category</div>
+                <div class="meta-value">{{ ticket.category }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">Created</div>
+                <div class="meta-value">
+                    {{ ticket.created_at.strftime("%d %b %Y, %I:%M %p") if ticket.created_at else "-" }}
+                </div>
+            </div>
+
+            <div>
+                <div class="meta-label">Last Updated</div>
+                <div class="meta-value">
+                    {{ ticket.updated_at.strftime("%d %b %Y, %I:%M %p") if ticket.updated_at else "-" }}
+                </div>
+            </div>
+
+            <div>
+                <div class="meta-label">Current Status</div>
+                <div class="meta-value">{{ ticket.status }}</div>
+            </div>
+        </div>
+
+        <h2 class="ticket-subject">{{ ticket.subject }}</h2>
+
+        <div class="ticket-message">{{ ticket.message }}</div>
+
+    </div>
+
+    <div class="response-card">
+
+        <h2>Admin Response</h2>
+
+        {% if ticket.admin_reply %}
+        <div class="existing-reply">
+            <strong>Previous response:</strong>
+            <br><br>
+            {{ ticket.admin_reply }}
+        </div>
+        {% endif %}
+
+        <form method="POST"
+              action="{{ url_for('admin_ticket_detail', ticket_id=ticket.id) }}">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="admin_reply">Reply to Student</label>
+                <textarea
+                    id="admin_reply"
+                    name="admin_reply"
+                    maxlength="5000"
+                    placeholder="Write your response to the student...">{{ ticket.admin_reply or "" }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Update Ticket Status</label>
+                <select name="status" id="status" required>
+                    {% for item in statuses %}
+                    <option value="{{ item }}"
+                        {% if ticket.status == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" class="save-btn">
+                    Save Changes
+                </button>
+
+                <a href="{{ url_for('admin_tickets') }}" class="back-btn">
+                    Back to Tickets
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}
