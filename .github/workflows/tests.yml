@@ -1,4 +1,4 @@
-name: Day 8 Tests
+﻿name: Day 9 Tests
 
 on:
   push:
@@ -12,7 +12,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: Day-8
+        working-directory: Day-9
 
     steps:
       - name: Checkout repository
@@ -31,6 +31,6 @@ jobs:
       - name: Run automated tests
         env:
           SECRET_KEY: test-secret-key
-          TESTING: true
+          TESTING: "true"
           DATABASE_URL: sqlite://
         run: pytest -v
