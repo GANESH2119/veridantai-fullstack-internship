@@ -2080,7 +2080,7 @@ def test_notifications_page_displays_only_current_users_notifications(client):
 
     assert response.status_code == 200
     assert b"First user" in response.data
-assert b"Second user" not in response.data
+    assert b"Second user" not in response.data
 
 
 def test_user_cannot_mark_another_users_notification_as_read(client):
