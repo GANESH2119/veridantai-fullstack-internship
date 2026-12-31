@@ -269,7 +269,7 @@ The CI workflow validates application functionality and helps prevent regression
 
 The application is designed to support deployment using Render with PostgreSQL.
 
-**Live Application:** Add your Day-9 Render deployment URL here.
+**Live Application:** https://veridantai-fullstack-internship.onrender.com
 
 ## Repository
 
