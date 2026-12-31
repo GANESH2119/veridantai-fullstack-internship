@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket #{{ ticket.id }} | StudentHub{% endblock %}
+{% block page_name %}Ticket Details{% endblock %}
+
+{% block extra_css %}
+<style>
+.ticket-detail-page {
+    max-width: 950px;
+    margin: auto;
+}
+
+.detail-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.detail-heading h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 26px;
+    color: #172b4d;
+    margin-bottom: 7px;
+}
+
+.detail-heading p {
+    color: #8491a3;
+    font-size: 13px;
+}
+
+.detail-card {
+    background: white;
+    border: 1px solid #e8edf2;
+    border-radius: 13px;
+    padding: 27px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(20, 40, 70, .04);
+}
+
+.detail-card h2 {
+    font-size: 16px;
+    color: #26364d;
+    margin-bottom: 22px;
+}
+
+.detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.meta-item {
+    background: #f6f8fb;
+    border: 1px solid #edf0f4;
+    padding: 11px 14px;
+    border-radius: 8px;
+}
+
+.meta-item span {
+    display: block;
+    color: #8995a5;
+    font-size: 10px;
+    margin-bottom: 5px;
+}
+
+.meta-item strong {
+    color: #35465d;
+    font-size: 12px;
+}
+
+.detail-subject {
+    font-size: 21px;
+    font-weight: 800;
+    color: #263b57;
+    margin-bottom: 18px;
+}
+
+.message-box {
+    background: #f9fbfd;
+    border: 1px solid #edf0f4;
+    border-radius: 10px;
+    padding: 20px;
+    color: #53647a;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-open {
+    background: #fff3db;
+    color: #b7791f;
+}
+
+.status-progress {
+    background: #e8f1ff;
+    color: #3475c5;
+}
+
+.status-resolved {
+    background: #e1f7ed;
+    color: #16865e;
+}
+
+.reply-card {
+    border-left: 4px solid #10a879;
+}
+
+.reply-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.reply-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e1f7ed;
+    color: #0b9b6b;
+    border-radius: 9px;
+}
+
+.reply-heading h2 {
+    margin: 0;
+}
+
+.no-reply {
+    background: #fffaf0;
+    border: 1px solid #f7e9c7;
+    border-radius: 9px;
+    padding: 17px;
+    color: #98712b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.detail-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+@media(max-width:600px) {
+    .detail-card {
+        padding: 19px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="ticket-detail-page">
+
+    <div class="detail-heading">
+
+        <div>
+            <h1>Ticket Details</h1>
+            <p>Review your support request and administrator response.</p>
+        </div>
+
+        <a href="{{ url_for('my_tickets') }}" class="secondary-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to My Tickets
+        </a>
+
+    </div>
+
+    <div class="detail-card">
+
+        <h2>
+            <i class="fa-solid fa-ticket"></i>
+            Ticket #{{ ticket.id }}
+        </h2>
+
+        <div class="detail-meta">
+
+            <div class="meta-item">
+                <span>CATEGORY</span>
+                <strong>{{ ticket.category }}</strong>
+            </div>
+
+            <div class="meta-item">
+                <span>CREATED</span>
+                <strong>
+                    {{ ticket.created_at.strftime('%d %b %Y, %I:%M %p') if ticket.created_at else 'N/A' }}
+                </strong>
+            </div>
+
+            <div class="meta-item">
+                <span>LAST UPDATED</span>
+                <strong>
+                    {{ ticket.updated_at.strftime('%d %b %Y, %I:%M %p') if ticket.updated_at else 'N/A' }}
+                </strong>
+            </div>
+
+            <div class="meta-item">
+                <span>STATUS</span>
+
+                {% if ticket.status == 'Open' %}
+                    <span class="status-badge status-open">Open</span>
+
+                {% elif ticket.status == 'In Progress' %}
+                    <span class="status-badge status-progress">In Progress</span>
+
+                {% elif ticket.status == 'Resolved' %}
+                    <span class="status-badge status-resolved">Resolved</span>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="detail-subject">
+            {{ ticket.subject }}
+        </div>
+
+        <h2>Your Message</h2>
+
+        <div class="message-box">{{ ticket.message }}</div>
+
+    </div>
+
+    <div class="detail-card reply-card">
+
+        <div class="reply-heading">
+
+            <div class="reply-icon">
+                <i class="fa-solid fa-headset"></i>
+            </div>
+
+            <h2>Administrator Response</h2>
+
+        </div>
+
+        {% if ticket.admin_reply %}
+
+            <div class="message-box">{{ ticket.admin_reply }}</div>
+
+        {% else %}
+
+            <div class="no-reply">
+                <i class="fa-solid fa-clock"></i>
+
+                Your ticket has been submitted successfully.
+                The administrator has not responded yet.
+                Please check again later.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="detail-actions">
+
+        <a href="{{ url_for('my_tickets') }}" class="secondary-btn">
+            <i class="fa-solid fa-list"></i>
+            All My Tickets
+        </a>
+
+        <a href="{{ url_for('create_ticket') }}" class="primary-btn">
+            <i class="fa-solid fa-plus"></i>
+            Create Another Ticket
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

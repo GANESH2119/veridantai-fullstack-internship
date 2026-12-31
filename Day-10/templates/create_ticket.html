@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block title %}Create Support Ticket | StudentHub{% endblock %}
+{% block page_name %}Create Support Ticket{% endblock %}
+
+{% block extra_css %}
+<style>
+.ticket-page {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.ticket-heading {
+    margin-bottom: 28px;
+}
+
+.ticket-heading h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 27px;
+    color: #172b4d;
+    margin-bottom: 8px;
+}
+
+.ticket-heading p {
+    color: #75849a;
+    font-size: 14px;
+}
+
+.ticket-layout {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.ticket-card,
+.ticket-info {
+    background: #fff;
+    border: 1px solid #e8edf2;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 5px 20px rgba(20, 40, 70, .04);
+}
+
+.ticket-card h2,
+.ticket-info h2 {
+    font-size: 17px;
+    color: #26364d;
+    margin-bottom: 22px;
+}
+
+.ticket-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ticket-form .form-group textarea {
+    min-height: 160px;
+}
+
+.ticket-form .primary-btn {
+    width: fit-content;
+    border: none;
+    cursor: pointer;
+}
+
+.ticket-info {
+    background: #f8fbfa;
+}
+
+.info-item {
+    display: flex;
+    gap: 13px;
+    margin-bottom: 23px;
+}
+
+.info-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e4f7ef;
+    color: #0b9b6b;
+    border-radius: 10px;
+}
+
+.info-item strong {
+    display: block;
+    color: #30435b;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.info-item p {
+    color: #78869a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.ticket-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+@media(max-width: 800px) {
+    .ticket-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 500px) {
+    .ticket-card,
+    .ticket-info {
+        padding: 19px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="ticket-page">
+
+    <div class="ticket-heading">
+        <h1>How can we help you?</h1>
+        <p>Submit a support request and our administration team will assist you.</p>
+    </div>
+
+    <div class="ticket-layout">
+
+        <div class="ticket-card">
+
+            <h2>
+                <i class="fa-solid fa-ticket"></i>
+                Submit a Support Request
+            </h2>
+
+            <form method="POST"
+                  action="{{ url_for('create_ticket') }}"
+                  class="ticket-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="subject">Ticket Subject *</label>
+
+                    <input type="text"
+                           id="subject"
+                           name="subject"
+                           maxlength="150"
+                           placeholder="Briefly describe your issue"
+                           value="{{ request.form.get('subject', '') }}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category *</label>
+
+                    <select id="category"
+                            name="category"
+                            required>
+
+                        <option value="">Select a category</option>
+
+                        {% for category in categories %}
+                        <option value="{{ category }}"
+                            {% if request.form.get('category') == category %}selected{% endif %}>
+                            {{ category }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Describe Your Issue *</label>
+
+                    <textarea id="message"
+                              name="message"
+                              maxlength="5000"
+                              placeholder="Provide details to help us understand your issue..."
+                              required>{{ request.form.get('message', '') }}</textarea>
+
+                    <small style="color:#8794a6;">
+                        Maximum 5000 characters.
+                    </small>
+                </div>
+
+                <div class="ticket-actions">
+
+                    <button type="submit" class="primary-btn">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Submit Ticket
+                    </button>
+
+                    <a href="{{ url_for('my_tickets') }}"
+                       class="secondary-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <aside class="ticket-info">
+
+            <h2>Before You Submit</h2>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+
+                <div>
+                    <strong>Choose the Right Category</strong>
+                    <p>Select the category that best describes your problem.</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+
+                <div>
+                    <strong>Explain Clearly</strong>
+                    <p>Include relevant details so the support team can understand your issue.</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+
+                <div>
+                    <strong>Track Your Request</strong>
+                    <p>Visit My Tickets to monitor your ticket status and admin response.</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+
+                <div>
+                    <strong>Private Support</strong>
+                    <p>Your support requests are visible to you and authorized administrators.</p>
+                </div>
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+{% endblock %}

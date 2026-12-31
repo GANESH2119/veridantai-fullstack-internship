@@ -1,0 +1,346 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Tickets | StudentHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ticket-page {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .ticket-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 26px;
+    }
+
+    .ticket-header h1 {
+        font-size: 28px;
+        margin: 0 0 7px;
+    }
+
+    .ticket-header p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .filter-card, .table-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .filter-form {
+        display: flex;
+        gap: 14px;
+        align-items: end;
+        flex-wrap: wrap;
+    }
+
+    .filter-form .form-group {
+        flex: 1;
+        min-width: 180px;
+        margin: 0;
+    }
+
+    .filter-form label {
+        display: block;
+        font-weight: 600;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .filter-form select {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: white;
+    }
+
+    .filter-btn {
+        padding: 11px 20px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .reset-btn {
+        padding: 11px 20px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #334155;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .ticket-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+    }
+
+    .ticket-table th {
+        text-align: left;
+        padding: 14px;
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+
+    .ticket-table td {
+        padding: 16px 14px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+    }
+
+    .ticket-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .ticket-subject {
+        color: #1e293b;
+        font-weight: 600;
+    }
+
+    .ticket-email {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .status-open {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-progress {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-resolved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .view-btn {
+        display: inline-block;
+        padding: 8px 13px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 45px 15px;
+        color: #64748b;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 22px;
+        flex-wrap: wrap;
+    }
+
+    .pagination a, .pagination span {
+        padding: 8px 13px;
+        border-radius: 7px;
+        background: #f1f5f9;
+        color: #334155;
+        text-decoration: none;
+    }
+
+    .pagination .active {
+        background: #2563eb;
+        color: white;
+    }
+
+    @media(max-width: 600px) {
+        .filter-card, .table-card {
+            padding: 14px;
+        }
+
+        .ticket-header h1 {
+            font-size: 23px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ticket-page">
+
+    <div class="ticket-header">
+        <div>
+            <h1>Support Tickets</h1>
+            <p>Review, filter and manage student support requests.</p>
+        </div>
+    </div>
+
+    <div class="filter-card">
+        <form method="GET" action="{{ url_for('admin_tickets') }}" class="filter-form">
+
+            <div class="form-group">
+                <label for="status">Filter by Status</label>
+                <select name="status" id="status">
+                    <option value="">All Statuses</option>
+                    {% for item in statuses %}
+                    <option value="{{ item }}" {% if selected_status == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Filter by Category</label>
+                <select name="category" id="category">
+                    <option value="">All Categories</option>
+                    {% for item in categories %}
+                    <option value="{{ item }}" {% if selected_category == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="filter-btn">Apply Filters</button>
+            <a href="{{ url_for('admin_tickets') }}" class="reset-btn">Reset</a>
+
+        </form>
+    </div>
+
+    <div class="table-card">
+        <div class="table-wrapper">
+
+            <table class="ticket-table">
+                <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Student</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for ticket in tickets.items %}
+                    <tr>
+                        <td>
+                            <div class="ticket-subject">{{ ticket.subject }}</div>
+                            <div class="ticket-email">#{{ ticket.id }}</div>
+                        </td>
+
+                        <td>
+                            {{ ticket.user.name if ticket.user else "Unknown" }}
+                            <div class="ticket-email">
+                                {{ ticket.user.email if ticket.user else "" }}
+                            </div>
+                        </td>
+
+                        <td>{{ ticket.category }}</td>
+
+                        <td>
+                            {% if ticket.status == "Open" %}
+                                <span class="status status-open">Open</span>
+                            {% elif ticket.status == "In Progress" %}
+                                <span class="status status-progress">In Progress</span>
+                            {% else %}
+                                <span class="status status-resolved">Resolved</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ ticket.created_at.strftime("%d %b %Y") if ticket.created_at else "-" }}
+                        </td>
+
+                        <td>
+                            <a class="view-btn"
+                               href="{{ url_for('admin_ticket_detail', ticket_id=ticket.id) }}">
+                                Manage
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <h3>No tickets found</h3>
+                                <p>There are no support tickets matching these filters.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% if tickets.pages > 1 %}
+        <div class="pagination">
+
+            {% if tickets.has_prev %}
+            <a href="{{ url_for('admin_tickets', page=tickets.prev_num, status=selected_status, category=selected_category) }}">
+                Previous
+            </a>
+            {% endif %}
+
+            {% for page_num in tickets.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num == tickets.page %}
+                    <span class="active">{{ page_num }}</span>
+                    {% else %}
+                    <a href="{{ url_for('admin_tickets', page=page_num, status=selected_status, category=selected_category) }}">
+                        {{ page_num }}
+                    </a>
+                    {% endif %}
+                {% else %}
+                    <span>...</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if tickets.has_next %}
+            <a href="{{ url_for('admin_tickets', page=tickets.next_num, status=selected_status, category=selected_category) }}">
+                Next
+            </a>
+            {% endif %}
+
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

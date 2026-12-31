@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications | StudentHub{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Notifications</h1>
+        <p>Stay updated on your support tickets.</p>
+    </div>
+
+    {% if notifications.items %}
+    <form method="POST" action="{{ url_for('mark_all_notifications_read') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-check-double"></i>
+            Mark All as Read
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="card">
+
+    {% if notifications.items %}
+
+        {% for notification in notifications.items %}
+
+        <div class="notification-item"
+             style="padding: 18px; border-bottom: 1px solid #e5e7eb;
+                    display: flex; align-items: center; gap: 15px;">
+
+            <div>
+                <i class="fa-solid fa-bell"
+                   style="font-size: 20px; color: #6366f1;"></i>
+            </div>
+
+            <div style="flex: 1;">
+                <p style="margin: 0 0 6px 0;">
+                    {{ notification.message }}
+                </p>
+
+                <small style="color: #6b7280;">
+                    {{ notification.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                </small>
+
+                {% if not notification.is_read %}
+                <span style="color: #2563eb; font-size: 12px; font-weight: 700;">
+                    • UNREAD
+                </span>
+                {% endif %}
+            </div>
+
+            {% if not notification.is_read %}
+            <form method="POST"
+                  action="{{ url_for('mark_notification_read', notification_id=notification.id) }}">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <button type="submit" class="btn btn-secondary">
+                    Mark as Read
+                </button>
+            </form>
+            {% else %}
+            <span style="color: #16a34a; font-size: 13px;">
+                <i class="fa-solid fa-check"></i> Read
+            </span>
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+        <div style="padding: 20px; display: flex; justify-content: space-between;">
+
+            {% if notifications.has_prev %}
+            <a href="{{ url_for('notifications', page=notifications.prev_num) }}"
+               class="btn btn-secondary">
+                Previous
+            </a>
+            {% else %}
+            <span></span>
+            {% endif %}
+
+            <span>
+                Page {{ notifications.page }} of {{ notifications.pages }}
+            </span>
+
+            {% if notifications.has_next %}
+            <a href="{{ url_for('notifications', page=notifications.next_num) }}"
+               class="btn btn-secondary">
+                Next
+            </a>
+            {% else %}
+            <span></span>
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <div style="padding: 50px 20px; text-align: center;">
+            <i class="fa-regular fa-bell-slash"
+               style="font-size: 40px; color: #9ca3af;"></i>
+
+            <h3>No notifications yet</h3>
+
+            <p style="color: #6b7280;">
+                You will see updates about your support tickets here.
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

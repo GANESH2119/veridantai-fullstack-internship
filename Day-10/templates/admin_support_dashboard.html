@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Support Dashboard | StudentHub{% endblock %}
+{% block page_name %}Support Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .support-dashboard {
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .support-header {
+        margin-bottom: 26px;
+    }
+
+    .support-header h1 {
+        font-size: 28px;
+        margin: 0 0 8px;
+    }
+
+    .support-header p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .support-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .support-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 22px;
+    }
+
+    .support-card h3 {
+        font-size: 14px;
+        color: #64748b;
+        margin: 0 0 12px;
+    }
+
+    .support-number {
+        font-size: 32px;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .support-section {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .support-section h2 {
+        font-size: 19px;
+        margin: 0 0 18px;
+    }
+
+    .category-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 13px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .category-row:last-child {
+        border-bottom: none;
+    }
+
+    .support-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    .support-table th,
+    .support-table td {
+        text-align: left;
+        padding: 13px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .support-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-size: 13px;
+    }
+
+    .overdue-badge {
+        color: #b91c1c;
+        background: #fee2e2;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .support-table a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .support-empty {
+        color: #64748b;
+        text-align: center;
+        padding: 25px;
+    }
+
+    @media (max-width: 900px) {
+        .support-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 520px) {
+        .support-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="support-dashboard">
+
+    <div class="support-header">
+        <h1>Support Dashboard</h1>
+        <p>Monitor ticket activity and resolution performance.</p>
+    </div>
+
+    <div class="support-stats">
+
+        <div class="support-card">
+            <h3><i class="fa-solid fa-folder-open"></i> Open Tickets</h3>
+            <div class="support-number">{{ open_count }}</div>
+        </div>
+
+        <div class="support-card">
+            <h3><i class="fa-solid fa-spinner"></i> In Progress</h3>
+            <div class="support-number">{{ in_progress_count }}</div>
+        </div>
+
+        <div class="support-card">
+            <h3><i class="fa-solid fa-circle-check"></i> Resolved Tickets</h3>
+            <div class="support-number">{{ resolved_count }}</div>
+        </div>
+
+        <div class="support-card">
+            <h3><i class="fa-solid fa-clock"></i> Average Resolution</h3>
+            <div class="support-number">{{ average_resolution_hours }}</div>
+            <small>Hours</small>
+        </div>
+
+    </div>
+
+    <div class="support-section">
+
+        <h2>
+            <i class="fa-solid fa-layer-group"></i>
+            Tickets by Category
+        </h2>
+
+        {% if category_counts %}
+
+            {% for category, count in category_counts %}
+
+            <div class="category-row">
+                <span>{{ category or 'Uncategorized' }}</span>
+                <strong>{{ count }}</strong>
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="support-empty">No ticket categories available.</p>
+
+        {% endif %}
+
+    </div>
+
+    <div class="support-section">
+
+        <h2>
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Tickets Open for More Than 2 Days
+            <span class="overdue-badge">{{ overdue_tickets|length }}</span>
+        </h2>
+
+        {% if overdue_tickets %}
+
+        <div style="overflow-x: auto;">
+
+            <table class="support-table">
+
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Subject</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for ticket in overdue_tickets %}
+
+                    <tr>
+                        <td>#{{ ticket.id }}</td>
+                        <td>{{ ticket.subject }}</td>
+                        <td>{{ ticket.category }}</td>
+                        <td>{{ ticket.status }}</td>
+                        <td>{{ ticket.created_at.strftime('%d %b %Y') }}</td>
+                        <td>
+                            <a href="{{ url_for('admin_ticket_detail', ticket_id=ticket.id) }}">
+                                View Ticket
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p class="support-empty">
+            No tickets have been open for more than 2 days.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

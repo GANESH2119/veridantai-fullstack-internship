@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+
+{% block title %}My Tickets | StudentHub{% endblock %}
+{% block page_name %}My Tickets{% endblock %}
+
+{% block extra_css %}
+<style>
+.tickets-page {
+    max-width: 1150px;
+    margin: auto;
+}
+
+.tickets-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.tickets-heading h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 27px;
+    color: #172b4d;
+    margin-bottom: 7px;
+}
+
+.tickets-heading p {
+    color: #78869a;
+    font-size: 13px;
+}
+
+.ticket-summary {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 23px;
+    flex-wrap: wrap;
+}
+
+.summary-card {
+    flex: 1;
+    min-width: 150px;
+    background: white;
+    padding: 19px;
+    border: 1px solid #e8edf2;
+    border-radius: 12px;
+}
+
+.summary-card span {
+    display: block;
+    color: #8290a2;
+    font-size: 12px;
+    margin-bottom: 9px;
+}
+
+.summary-card strong {
+    font-size: 25px;
+    color: #253750;
+}
+
+.tickets-container {
+    background: white;
+    border: 1px solid #e8edf2;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.tickets-container-header {
+    padding: 21px 24px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.tickets-container-header h2 {
+    color: #26364d;
+    font-size: 16px;
+}
+
+.ticket-table-wrapper {
+    overflow-x: auto;
+}
+
+.ticket-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.ticket-table th {
+    text-align: left;
+    padding: 15px 20px;
+    color: #8491a3;
+    background: #fafbfd;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.ticket-table td {
+    padding: 17px 20px;
+    border-top: 1px solid #f0f2f5;
+    color: #53647a;
+    font-size: 13px;
+}
+
+.ticket-subject {
+    color: #263b57;
+    font-weight: 700;
+}
+
+.ticket-id {
+    color: #8995a5;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.status-badge {
+    display: inline-flex;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-open {
+    background: #fff3db;
+    color: #b7791f;
+}
+
+.status-progress {
+    background: #e8f1ff;
+    color: #3475c5;
+}
+
+.status-resolved {
+    background: #e1f7ed;
+    color: #16865e;
+}
+
+.category-badge {
+    background: #f0f3f8;
+    color: #596b82;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+.view-ticket-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    background: #eaf8f2;
+    color: #09865c;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.view-ticket-btn:hover {
+    background: #d9f2e7;
+}
+
+.empty-tickets {
+    text-align: center;
+    padding: 65px 20px;
+}
+
+.empty-tickets i {
+    font-size: 42px;
+    color: #c5d0dc;
+    margin-bottom: 17px;
+}
+
+.empty-tickets h3 {
+    color: #34465e;
+    margin-bottom: 8px;
+}
+
+.empty-tickets p {
+    color: #8995a5;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.ticket-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 19px 23px;
+    border-top: 1px solid #edf0f4;
+    flex-wrap: wrap;
+}
+
+.pagination-info {
+    color: #8793a4;
+    font-size: 12px;
+}
+
+@media(max-width:600px) {
+    .tickets-heading {
+        align-items: flex-start;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="tickets-page">
+
+    <div class="tickets-heading">
+
+        <div>
+            <h1>My Support Tickets</h1>
+            <p>Track your support requests and administrator responses.</p>
+        </div>
+
+        <a href="{{ url_for('create_ticket') }}" class="primary-btn">
+            <i class="fa-solid fa-plus"></i>
+            Create New Ticket
+        </a>
+
+    </div>
+
+    <div class="ticket-summary">
+
+        <div class="summary-card">
+            <span>Total Tickets</span>
+            <strong>{{ tickets.total }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Current Page</span>
+            <strong>{{ tickets.page }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Open Tickets</span>
+            <strong>
+                {{ tickets.items|selectattr('status', 'equalto', 'Open')|list|length }}
+            </strong>
+        </div>
+
+    </div>
+
+    <div class="tickets-container">
+
+        <div class="tickets-container-header">
+            <h2>
+                <i class="fa-solid fa-ticket"></i>
+                Your Requests
+            </h2>
+        </div>
+
+        {% if tickets.items %}
+
+        <div class="ticket-table-wrapper">
+
+            <table class="ticket-table">
+
+                <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for ticket in tickets.items %}
+
+                    <tr>
+
+                        <td>
+                            <div class="ticket-subject">
+                                {{ ticket.subject }}
+                            </div>
+
+                            <div class="ticket-id">
+                                Ticket #{{ ticket.id }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="category-badge">
+                                {{ ticket.category }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            {% if ticket.status == 'Open' %}
+                                <span class="status-badge status-open">Open</span>
+
+                            {% elif ticket.status == 'In Progress' %}
+                                <span class="status-badge status-progress">In Progress</span>
+
+                            {% elif ticket.status == 'Resolved' %}
+                                <span class="status-badge status-resolved">Resolved</span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ ticket.created_at.strftime('%d %b %Y') if ticket.created_at else 'N/A' }}
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('view_ticket', ticket_id=ticket.id) }}"
+                               class="view-ticket-btn">
+
+                                <i class="fa-solid fa-eye"></i>
+                                View
+
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-tickets">
+
+            <i class="fa-regular fa-folder-open"></i>
+
+            <h3>No support tickets yet</h3>
+
+            <p>You haven't submitted any support requests.</p>
+
+            <a href="{{ url_for('create_ticket') }}" class="primary-btn">
+                <i class="fa-solid fa-plus"></i>
+                Create Your First Ticket
+            </a>
+
+        </div>
+
+        {% endif %}
+
+        {% if tickets.pages > 1 %}
+
+        <div class="ticket-pagination">
+
+            <span class="pagination-info">
+                Page {{ tickets.page }} of {{ tickets.pages }}
+                | {{ tickets.total }} total tickets
+            </span>
+
+            <div class="pagination">
+
+                {% if tickets.has_prev %}
+                <a href="{{ url_for('my_tickets', page=tickets.prev_num) }}">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    Previous
+                </a>
+                {% endif %}
+
+                <span class="active">
+                    {{ tickets.page }}
+                </span>
+
+                {% if tickets.has_next %}
+                <a href="{{ url_for('my_tickets', page=tickets.next_num) }}">
+                    Next
+                    <i class="fa-solid fa-chevron-right"></i>
+                </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

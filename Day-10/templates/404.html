@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}
+Page Not Found | StudentHub
+{% endblock %}
+
+{% block page_name %}
+Page Not Found
+{% endblock %}
+
+{% block content %}
+
+<div class="form-container" style="text-align:center">
+
+    <div class="empty-icon">
+        ?
+    </div>
+
+    <h1 style="margin-bottom:10px">
+        Page not found
+    </h1>
+
+    <p style="color:#8490a3;margin-bottom:22px">
+
+        The page you're looking for may have moved
+        or no longer exists.
+
+    </p>
+
+    <a class="primary-btn" href="{{ url_for('index') }}">
+
+        Back to Dashboard
+
+    </a>
+
+</div>
+
+{% endblock %}
