@@ -246,6 +246,28 @@ class User(db.Model):
             password
         )
 
+class LoginAttempt(db.Model):
+
+    __tablename__ = "login_attempts"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False,
+        index=True
+    )
+
+    attempted_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc)
+    )
+
     
 # ==================================================
 # TICKET MODEL - DAY 9
@@ -613,12 +635,10 @@ def record_audit(
 # ==================================================
 
 MAX_LOGIN_ATTEMPTS = 5
-
 LOCKOUT_MINUTES = 15
 
 
 def get_utc_now():
-
     return datetime.now(timezone.utc)
 
 
@@ -628,7 +648,6 @@ def normalize_datetime(value):
         return None
 
     if value.tzinfo is None:
-
         return value.replace(tzinfo=timezone.utc)
 
     return value.astimezone(timezone.utc)
@@ -641,17 +660,20 @@ def is_account_locked(user):
 
     now = get_utc_now()
 
-    # Check whether the account is currently locked.
     if user.locked_until:
+
         locked_until = normalize_datetime(user.locked_until)
 
         if now < locked_until:
             return True
 
-        # Lockout period has expired.
         user.failed_login_attempts = 0
         user.locked_until = None
         user.last_failed_login_at = None
+
+        LoginAttempt.query.filter_by(
+            user_id=user.id
+        ).delete()
 
         db.session.commit()
 
@@ -663,36 +685,35 @@ def register_failed_login(user):
     if user is None:
         return
 
-    now = get_utc_now()
-
-    # Do not count attempts while the account is locked.
     if is_account_locked(user):
         return
 
-    last_failed = normalize_datetime(
-        user.last_failed_login_at
+    now = get_utc_now()
+
+    window_start = now - timedelta(minutes=LOCKOUT_MINUTES)
+
+    LoginAttempt.query.filter(
+        LoginAttempt.user_id == user.id,
+        LoginAttempt.attempted_at < window_start
+    ).delete()
+
+    attempt = LoginAttempt(
+        user_id=user.id,
+        attempted_at=now
     )
 
-    # Expire attempts older than the 15-minute window.
-    if (
-        last_failed is None
-        or now - last_failed >= timedelta(minutes=LOCKOUT_MINUTES)
-    ):
-        user.failed_login_attempts = 0
+    db.session.add(attempt)
 
-    # Record the current failed attempt.
-    user.failed_login_attempts = (
-        (user.failed_login_attempts or 0) + 1
-    )
+    attempts = LoginAttempt.query.filter(
+        LoginAttempt.user_id == user.id,
+        LoginAttempt.attempted_at >= window_start
+    ).count()
 
+    user.failed_login_attempts = attempts
     user.last_failed_login_at = now
 
-    # Lock account after five failed attempts.
-    if user.failed_login_attempts >= MAX_LOGIN_ATTEMPTS:
-
-        user.locked_until = (
-            now + timedelta(minutes=LOCKOUT_MINUTES)
-        )
+    if attempts >= MAX_LOGIN_ATTEMPTS:
+        user.locked_until = now + timedelta(minutes=LOCKOUT_MINUTES)
 
     db.session.commit()
 
@@ -703,8 +724,16 @@ def reset_login_attempts(user):
     user.locked_until = None
     user.last_failed_login_at = None
 
+    LoginAttempt.query.filter_by(
+        user_id=user.id
+    ).delete()
+
     db.session.commit()
 
+
+# ==================================================
+# VALIDATION HELPERS
+# ==================================================
 
 # ==================================================
 # VALIDATION HELPERS

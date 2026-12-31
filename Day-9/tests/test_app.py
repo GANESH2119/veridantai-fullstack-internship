@@ -14,6 +14,7 @@ from app import (
     Course,
     Enrolment,
     Ticket,
+    LoginAttempt,
     AuditLog,
     csrf,
     get_database_uri
@@ -1497,6 +1498,87 @@ def test_old_failed_login_attempts_expire(client):
 
         assert user.failed_login_attempts == 1
         assert user.locked_until is None
+
+
+def test_login_attempts_use_rolling_15_minute_window(client):
+
+    from datetime import datetime, timedelta, timezone
+
+    with app.app_context():
+
+        now = datetime.now(timezone.utc)
+
+        user = User(
+            name="Rolling Window Test",
+            email="rolling@example.com",
+            role="viewer",
+            failed_login_attempts=3,
+            last_failed_login_at=now - timedelta(minutes=2)
+        )
+
+        user.set_password("CorrectPassword123")
+
+        db.session.add(user)
+        db.session.commit()
+
+        # One old attempt (16 minutes ago) and
+        # three recent attempts within 15 minutes.
+        attempts = [
+            LoginAttempt(
+                user_id=user.id,
+                attempted_at=now - timedelta(minutes=16)
+            ),
+            LoginAttempt(
+                user_id=user.id,
+                attempted_at=now - timedelta(minutes=10)
+            ),
+            LoginAttempt(
+                user_id=user.id,
+                attempted_at=now - timedelta(minutes=5)
+            ),
+            LoginAttempt(
+                user_id=user.id,
+                attempted_at=now - timedelta(minutes=2)
+            )
+        ]
+
+        db.session.add_all(attempts)
+        db.session.commit()
+
+    # A new failed login should remove the old attempt
+    # and count the three recent attempts plus this one.
+    client.post(
+        "/login",
+        data={
+            "email": "rolling@example.com",
+            "password": "WrongPassword123"
+        }
+    )
+
+    with app.app_context():
+
+        user = User.query.filter_by(
+            email="rolling@example.com"
+        ).first()
+
+        assert user.failed_login_attempts == 4
+        assert user.locked_until is None
+
+        stored_attempts = LoginAttempt.query.filter_by(
+            user_id=user.id
+        ).all()
+
+        assert len(stored_attempts) == 4
+
+        window_start = datetime.now(timezone.utc) - timedelta(minutes=15)
+
+        for attempt in stored_attempts:
+            attempted_at = attempt.attempted_at
+
+            if attempted_at.tzinfo is None:
+                attempted_at = attempted_at.replace(tzinfo=timezone.utc)
+
+            assert attempted_at >= window_start
 
 
 # ==================================================
