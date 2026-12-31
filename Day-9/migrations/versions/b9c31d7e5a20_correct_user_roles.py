@@ -1,5 +1,6 @@
-﻿"""Correct existing user roles."""
+"""Correct existing user roles."""
 
+import os
 from alembic import op
 
 revision = "b9c31d7e5a20"
@@ -12,13 +13,18 @@ def upgrade():
     # Make every existing account a viewer first.
     op.execute("UPDATE users SET role = 'viewer'")
 
-    # Keep only the designated account as admin.
-    op.execute(
-        "UPDATE users SET role = 'admin' "
-        "WHERE LOWER(email) = 'abhi@gmail.com'"
-    )
+    # Promote only the account configured through ADMIN_EMAIL.
+    admin_email = os.getenv("ADMIN_EMAIL", "").strip().lower()
+
+    if admin_email:
+        op.execute(
+            "UPDATE users SET role = 'admin' "
+            "WHERE LOWER(email) = '{}'".format(
+                admin_email.replace("'", "''")
+            )
+        )
 
 
 def downgrade():
-    # Do not restore the previous insecure role assignments.
+    # Do not restore previous insecure role assignments.
     pass
